@@ -1,6 +1,36 @@
 /**
+ * =========================================================================
+ * CẤU HÌNH NHẬN THÔNG BÁO KHI CÓ NGƯỜI ĐĂNG KÝ FORM (DỄ DÀNG THAY ĐỔI)
+ * =========================================================================
+ * Hướng dẫn dán link nhận thông báo về Email hoặc Google Sheets của bạn:
+ *
+ * Cách 1 — Dùng Formspree (Gửi thẳng về Email cá nhân, miễn phí, không cần code):
+ *   1. Truy cập https://formspree.io -> tạo Form mới -> copy Endpoint URL.
+ *   2. Dán URL vào `endpointUrl` bên dưới, ví dụ:
+ *      endpointUrl: 'https://formspree.io/f/xabcdefg'
+ *
+ * Cách 2 — Dùng Google Apps Script Webhook (Lưu thẳng vào Google Sheets):
+ *   1. Mở Google Sheets -> Tiện ích mở rộng -> Apps Script -> tạo hàm doPost(e).
+ *   2. Triển khai (Deploy) dưới dạng Web App (Who has access: Anyone).
+ *   3. Copy URL có dạng .../exec và dán vào `endpointUrl` bên dưới, ví dụ:
+ *      endpointUrl: 'https://script.google.com/macros/s/AKfycb.../exec'
+ *
+ * Lưu ý: Khi để trống `endpointUrl: ''`, form vẫn hoạt động bình thường
+ * và tự động lưu dữ liệu dự phòng vào localStorage của trình duyệt.
+ * =========================================================================
+ */
+var NOTIFICATION_CONFIG = {
+  // Dán Formspree URL hoặc Google Apps Script Web App URL của bạn vào giữa cặp dấu nháy đơn:
+  endpointUrl: '',
+  // 'auto' (tự nhận diện Formspree / Google Sheets), 'formspree', hoặc 'google_sheets'
+  provider: 'auto',
+  // Thời gian chờ tối đa khi gửi ra ngoài (ms)
+  timeoutMs: 8000
+};
+
+/**
  * SEO to be CEO — Main Application Logic
- * Kết nối dữ liệu trung tâm (window.SEO_DATA) với giao diện và bộ đếm phễu (window.SEO_FUNNEL).
+ * Kết nối dữ liệu trung tâm (window.SEO_DATA) với giao diện và bộ đếm phễu ngầm (window.SEO_FUNNEL).
  */
 (function (global) {
   'use strict';
@@ -12,11 +42,31 @@
     return;
   }
 
+  // Cấu hình truy cập Admin ẩn (không hiển thị ngoài giao diện công khai)
+  var ADMIN_CONFIG = {
+    urlParam: 'admin',
+    urlSecret: 'seo2026',
+    pinCode: '2026'
+  };
+
   var state = {
     activeFilter: 'Tất cả',
     activeSampleId: DATA.diagnosticSamples[0].id,
     activeArticleId: null,
-    directFormTracked: false
+    selectedPackageId: null, // Không khóa cứng gói nào mặc định
+    directFormTracked: false,
+    isAdminUnlocked: false
+  };
+
+  var marqueeState = {
+    rafId: null,
+    isPaused: false,
+    isDragging: false,
+    didDrag: false,
+    startX: 0,
+    startScrollLeft: 0,
+    resumeTimer: null,
+    speedPxPerFrame: 0.65
   };
 
   function escapeHtml(str) {
@@ -39,7 +89,7 @@
   }
 
   /* =========================================================
-     1. Render Static/Data-driven Sections
+     1. Render Sections from Central Data
      ========================================================= */
   function renderPainPoints() {
     var container = document.getElementById('pain-points-grid');
@@ -64,47 +114,148 @@
       .join('');
   }
 
-  function renderArticles() {
-    var container = document.getElementById('articles-grid');
-    if (!container) return;
+  function buildArticleCardHtml(art) {
+    return (
+      '<article class="article-card js-open-article" data-article-id="' +
+      escapeHtml(art.id) +
+      '" tabindex="0" role="button" aria-label="Đọc bài viết: ' +
+      escapeHtml(art.title) +
+      '">' +
+      '<div>' +
+      '<div class="article-meta">' +
+      '<span class="badge-topic">' +
+      escapeHtml(art.category) +
+      '</span>' +
+      '<span class="read-time">' +
+      escapeHtml(art.readTime) +
+      '</span>' +
+      '</div>' +
+      '<h3>' +
+      escapeHtml(art.title) +
+      '</h3>' +
+      '<p>' +
+      escapeHtml(art.excerpt) +
+      '</p>' +
+      '</div>' +
+      '<div class="article-footer">' +
+      '<span class="read-time">' +
+      escapeHtml(art.tags.join(' • ')) +
+      '</span>' +
+      '<span class="btn-read-article">Đọc bài viết →</span>' +
+      '</div>' +
+      '</article>'
+    );
+  }
+
+  function renderArticlesMarquee() {
+    var viewport = document.getElementById('articles-marquee');
+    var track = document.getElementById('articles-track');
+    if (!viewport || !track) return;
 
     var filtered = DATA.articles.filter(function (art) {
       if (state.activeFilter === 'Tất cả') return true;
       return art.category === state.activeFilter || art.tags.indexOf(state.activeFilter) !== -1;
     });
 
-    container.innerHTML = filtered
-      .map(function (art) {
-        return (
-          '<article class="article-card">' +
-          '<div>' +
-          '<div class="article-meta">' +
-          '<span class="badge-topic">' +
-          escapeHtml(art.category) +
-          '</span>' +
-          '<span class="read-time">' +
-          escapeHtml(art.readTime) +
-          '</span>' +
-          '</div>' +
-          '<h3>' +
-          escapeHtml(art.title) +
-          '</h3>' +
-          '<p>' +
-          escapeHtml(art.excerpt) +
-          '</p>' +
-          '</div>' +
-          '<div class="article-footer">' +
-          '<span class="read-time">Chủ đề: ' +
-          escapeHtml(art.tags.join(' • ')) +
-          '</span>' +
-          '<button type="button" class="btn-read-article js-open-article" data-article-id="' +
-          escapeHtml(art.id) +
-          '">Đọc bài viết →</button>' +
-          '</div>' +
-          '</article>'
-        );
-      })
-      .join('');
+    // Nhân đôi danh sách thẻ để cuộn ngang vô tận mượt mà (hỗ trợ cả khi đang lọc chủ đề)
+    var loopItems = filtered.concat(filtered);
+    if (filtered.length <= 3) {
+      loopItems = loopItems.concat(filtered);
+    }
+
+    track.innerHTML = loopItems.map(buildArticleCardHtml).join('');
+    track.setAttribute('data-loop-factor', filtered.length <= 3 ? '3' : '2');
+    viewport.scrollLeft = 0;
+  }
+
+  function startArticlesMarqueeLoop() {
+    var viewport = document.getElementById('articles-marquee');
+    var track = document.getElementById('articles-track');
+    if (!viewport || !track) return;
+
+    var prefersReducedMotion =
+      global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function step() {
+      if (!prefersReducedMotion && !marqueeState.isPaused && !marqueeState.isDragging) {
+        var factor = Number(track.getAttribute('data-loop-factor')) || 2;
+        var singleSetWidth = track.scrollWidth / factor;
+        if (singleSetWidth > 0) {
+          viewport.scrollLeft += marqueeState.speedPxPerFrame;
+          if (viewport.scrollLeft >= singleSetWidth) {
+            viewport.scrollLeft -= singleSetWidth;
+          }
+        }
+      }
+      marqueeState.rafId = global.requestAnimationFrame(step);
+    }
+
+    if (marqueeState.rafId) {
+      global.cancelAnimationFrame(marqueeState.rafId);
+    }
+    marqueeState.rafId = global.requestAnimationFrame(step);
+
+    // Tạm dừng khi di chuột vào (hover)
+    viewport.addEventListener('mouseenter', function () {
+      marqueeState.isPaused = true;
+    });
+    viewport.addEventListener('mouseleave', function () {
+      marqueeState.isDragging = false;
+      marqueeState.isPaused = false;
+    });
+
+    // Tạm dừng khi vuốt/chạm trên điện thoại hoặc focus bàn phím
+    viewport.addEventListener(
+      'touchstart',
+      function () {
+        if (marqueeState.resumeTimer) clearTimeout(marqueeState.resumeTimer);
+        marqueeState.isPaused = true;
+      },
+      { passive: true }
+    );
+    viewport.addEventListener(
+      'touchend',
+      function () {
+        if (marqueeState.resumeTimer) clearTimeout(marqueeState.resumeTimer);
+        marqueeState.resumeTimer = setTimeout(function () {
+          marqueeState.isPaused = false;
+        }, 1200);
+      },
+      { passive: true }
+    );
+
+    viewport.addEventListener('focusin', function () {
+      marqueeState.isPaused = true;
+    });
+    viewport.addEventListener('focusout', function () {
+      marqueeState.isPaused = false;
+    });
+
+    // Hỗ trợ kéo chuột ngang trên desktop mà không nhầm thành click mở bài
+    viewport.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      marqueeState.isDragging = true;
+      marqueeState.didDrag = false;
+      marqueeState.startX = e.pageX;
+      marqueeState.startScrollLeft = viewport.scrollLeft;
+    });
+
+    global.addEventListener('mousemove', function (e) {
+      if (!marqueeState.isDragging) return;
+      var dx = e.pageX - marqueeState.startX;
+      if (Math.abs(dx) > 6) {
+        marqueeState.didDrag = true;
+      }
+      viewport.scrollLeft = marqueeState.startScrollLeft - dx;
+    });
+
+    global.addEventListener('mouseup', function () {
+      if (!marqueeState.isDragging) return;
+      marqueeState.isDragging = false;
+      setTimeout(function () {
+        marqueeState.didDrag = false;
+      }, 60);
+    });
   }
 
   function renderDiagnosticTabs() {
@@ -176,7 +327,7 @@
       })
       .join('');
 
-    var stepsHtml = sample.nextSteps
+    var maintainHtml = (sample.selfMaintainSteps || [])
       .map(function (step) {
         return '<li>' + escapeHtml(step) + '</li>';
       })
@@ -191,36 +342,39 @@
       '<h3>' +
       escapeHtml(sample.scenarioName) +
       '</h3>' +
-      '<p class="diag-status"><strong>Hiện trạng:</strong> ' +
+      '<p class="diag-status"><strong>1. Hiện trạng:</strong> ' +
       escapeHtml(sample.currentStatus) +
       '</p>' +
       '</div>' +
       '</div>' +
       '<div class="diag-grid">' +
       '<div class="diag-box">' +
-      '<h4>3 lỗi hiển thị &amp; tìm kiếm thường gặp</h4>' +
+      '<h4>Điểm nghẽn hiển thị &amp; tìm kiếm</h4>' +
       '<div class="error-list">' +
       errorsHtml +
       '</div>' +
       '</div>' +
       '<div class="diag-box">' +
-      '<h4>Bộ từ khóa / chủ đề gợi ý</h4>' +
+      '<h4>2. Bộ từ khóa mục tiêu gợi ý</h4>' +
       '<div class="keyword-chips">' +
       keywordsHtml +
       '</div>' +
-      '<h4>Bước làm tiếp theo</h4>' +
-      '<ol class="next-steps-list">' +
-      stepsHtml +
-      '</ol>' +
+      '<p class="diag-status" style="font-size:0.86rem;">Bộ từ khóa được chọn theo ý định tìm kiếm thực tế của sinh viên, ít cạnh tranh và dễ chuyển đổi thành tin nhắn hoặc đơn hàng.</p>' +
       '</div>' +
       '</div>' +
       '<div class="optimization-box">' +
-      '<h4>' +
+      '<h4>3. ' +
       escapeHtml(sample.sampleOptimization.title) +
       '</h4>' +
       '<div class="before-after-grid">' +
       baHtml +
       '</div>' +
+      '</div>' +
+      '<div class="self-maintain-box">' +
+      '<h4>4. Phần sinh viên tự duy trì sau bàn giao</h4>' +
+      '<ol class="next-steps-list">' +
+      maintainHtml +
+      '</ol>' +
       '</div>' +
       '<div class="diag-footer">' +
       '<span class="diag-hint">Nền tảng liên kết tự động: <strong>' +
@@ -240,6 +394,7 @@
 
     grid.innerHTML = DATA.packages
       .map(function (pkg) {
+        var isSelected = state.selectedPackageId === pkg.id;
         var featuresHtml = pkg.features
           .map(function (feat) {
             return '<li>' + escapeHtml(feat) + '</li>';
@@ -248,8 +403,13 @@
 
         return (
           '<article class="pricing-card ' +
-          (pkg.featured ? 'featured' : '') +
+          (isSelected ? 'is-selected' : '') +
+          '" data-package-id="' +
+          escapeHtml(pkg.id) +
+          '" tabindex="0" role="button" aria-pressed="' +
+          (isSelected ? 'true' : 'false') +
           '">' +
+          '<span class="pkg-selected-pill">✓ Đang chọn</span>' +
           '<span class="pkg-badge">' +
           escapeHtml(pkg.badge) +
           '</span>' +
@@ -271,18 +431,37 @@
           featuresHtml +
           '</ul>' +
           '<button type="button" class="btn ' +
-          (pkg.featured ? 'btn-primary' : 'btn-outline') +
+          (isSelected ? 'btn-primary' : 'btn-outline') +
           ' btn-block js-select-package" data-package-id="' +
           escapeHtml(pkg.id) +
           '" data-source="Bảng giá ' +
           escapeHtml(pkg.code) +
           '">' +
-          escapeHtml(pkg.ctaLabel) +
+          (isSelected ? '✓ Đã chọn gói này — Đi tới đăng ký' : escapeHtml(pkg.ctaLabel)) +
           '</button>' +
           '</article>'
         );
       })
       .join('');
+  }
+
+  function syncPricingSelectionVisual(packageId) {
+    state.selectedPackageId = packageId || null;
+    var cards = document.querySelectorAll('#pricing-grid .pricing-card');
+    cards.forEach(function (card) {
+      var cardPkgId = card.getAttribute('data-package-id');
+      var isSelected = cardPkgId === state.selectedPackageId;
+      card.classList.toggle('is-selected', isSelected);
+      card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+
+      var btn = card.querySelector('.js-select-package');
+      if (btn) {
+        var pkg = DATA.getPackageById(cardPkgId);
+        btn.classList.toggle('btn-primary', isSelected);
+        btn.classList.toggle('btn-outline', !isSelected);
+        btn.textContent = isSelected ? '✓ Đã chọn gói này — Đi tới đăng ký' : pkg.ctaLabel;
+      }
+    });
   }
 
   function renderCommitments() {
@@ -394,9 +573,9 @@
   }
 
   /* =========================================================
-     2. Unified Form Navigation & Pre-fill Helper
+     2. Form Pre-fill & Pricing Sync
      ========================================================= */
-  function navigateToFormWithSelection(options) {
+  function applySelectionToForm(options) {
     var opts = options || {};
     var form = document.getElementById('registration-form');
     var confirmCard = document.getElementById('registration-confirmation');
@@ -405,9 +584,8 @@
     var packageSelect = document.getElementById('package-select');
     var contextBanner = document.getElementById('form-context-banner');
     var contextText = document.getElementById('form-context-text');
-    var registerSection = document.getElementById('dang-ky');
 
-    if (form && confirmCard) {
+    if (form && confirmCard && opts.reopenForm !== false) {
       form.hidden = false;
       confirmCard.hidden = true;
     }
@@ -415,6 +593,7 @@
     if (opts.packageId && packageSelect) {
       packageSelect.value = opts.packageId;
       updatePackageHelper();
+      syncPricingSelectionVisual(opts.packageId);
     }
 
     if (opts.platform && platformSelect) {
@@ -431,8 +610,13 @@
     }
 
     state.directFormTracked = true;
-    FUNNEL.trackFormEngagement(opts.funnelLabel || 'Mở form đăng ký');
+    FUNNEL.trackFormEngagement(opts.funnelLabel || 'Chọn gói / mở form đăng ký');
+  }
 
+  function navigateToFormWithSelection(options) {
+    applySelectionToForm(options);
+
+    var registerSection = document.getElementById('dang-ky');
     if (registerSection) {
       registerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -502,6 +686,7 @@
       '</div>';
 
     modal.hidden = false;
+    marqueeState.isPaused = true;
     document.body.style.overflow = 'hidden';
 
     FUNNEL.trackContentRead('Đọc bài: ' + article.title.slice(0, 48) + '...');
@@ -509,19 +694,23 @@
 
   function closeArticleModal() {
     var modal = document.getElementById('article-modal');
-    if (!modal) return;
+    if (!modal || modal.hidden) return;
     modal.hidden = true;
+    marqueeState.isPaused = false;
     document.body.style.overflow = '';
   }
 
   /* =========================================================
-     4. Funnel Demo Modal
+     4. Hidden Admin Funnel & PIN Modal
      ========================================================= */
   function renderFunnelModalContent() {
     var stats = FUNNEL.getStats();
+    var backups = FUNNEL.getRegistrationsBackup();
     var statsGrid = document.getElementById('funnel-stats-grid');
     var ratesBox = document.getElementById('funnel-rates-box');
     var eventsList = document.getElementById('funnel-events-list');
+    var regsList = document.getElementById('funnel-registrations-list');
+    var backupCountEl = document.getElementById('funnel-backup-count');
 
     if (statsGrid) {
       statsGrid.innerHTML =
@@ -575,6 +764,33 @@
         '</div>';
     }
 
+    if (backupCountEl) {
+      backupCountEl.textContent = String(backups.length);
+    }
+
+    if (regsList) {
+      if (!backups.length) {
+        regsList.innerHTML = '<li><span>Chưa có bản đăng ký nào được lưu cục bộ.</span></li>';
+      } else {
+        regsList.innerHTML = backups
+          .map(function (reg) {
+            return (
+              '<li><time>' +
+              escapeHtml(reg.refCode || 'N/A') +
+              '</time><span><strong>' +
+              escapeHtml(reg.projectName) +
+              '</strong> • ' +
+              escapeHtml(reg.packageCode + ' (' + reg.packagePrice + ')') +
+              ' • ' +
+              escapeHtml(reg.platform) +
+              (reg.contact ? ' • LH: ' + escapeHtml(reg.contact) : '') +
+              '</span></li>'
+            );
+          })
+          .join('');
+      }
+    }
+
     if (eventsList) {
       if (!stats.events || stats.events.length === 0) {
         eventsList.innerHTML = '<li><span>Chưa có sự kiện nào được ghi nhận.</span></li>';
@@ -599,18 +815,130 @@
     if (!modal) return;
     renderFunnelModalContent();
     modal.hidden = false;
+    marqueeState.isPaused = true;
     document.body.style.overflow = 'hidden';
   }
 
   function closeFunnelModal() {
     var modal = document.getElementById('funnel-modal');
-    if (!modal) return;
+    if (!modal || modal.hidden) return;
     modal.hidden = true;
+    marqueeState.isPaused = false;
     document.body.style.overflow = '';
   }
 
+  function openAdminPinModal() {
+    var modal = document.getElementById('admin-pin-modal');
+    var pinInput = document.getElementById('admin-pin-input');
+    var pinError = document.getElementById('admin-pin-error');
+    if (!modal || !pinInput) return;
+
+    pinInput.value = '';
+    if (pinError) pinError.textContent = '';
+    modal.hidden = false;
+    marqueeState.isPaused = true;
+    document.body.style.overflow = 'hidden';
+    setTimeout(function () {
+      pinInput.focus();
+    }, 60);
+  }
+
+  function closeAdminPinModal() {
+    var modal = document.getElementById('admin-pin-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    marqueeState.isPaused = false;
+    document.body.style.overflow = '';
+  }
+
+  function checkAdminAccessOnLoad() {
+    try {
+      var params = new URLSearchParams(global.location.search);
+      if (params.get(ADMIN_CONFIG.urlParam) === ADMIN_CONFIG.urlSecret) {
+        state.isAdminUnlocked = true;
+        setTimeout(openFunnelModal, 250);
+      }
+    } catch (e) {
+      // Ignore malformed search params
+    }
+  }
+
   /* =========================================================
-     5. Form Submission & Validation
+     5. External Notification Dispatch + Local Backup
+     ========================================================= */
+  function detectProvider(url) {
+    if (NOTIFICATION_CONFIG.provider && NOTIFICATION_CONFIG.provider !== 'auto') {
+      return NOTIFICATION_CONFIG.provider;
+    }
+    if (url.indexOf('formspree.io') !== -1) return 'formspree';
+    if (url.indexOf('script.google.com') !== -1) return 'google_sheets';
+    return 'generic';
+  }
+
+  function sendNotificationWebhook(payload) {
+    var url = (NOTIFICATION_CONFIG && NOTIFICATION_CONFIG.endpointUrl ? NOTIFICATION_CONFIG.endpointUrl : '').trim();
+    if (!url) {
+      return Promise.resolve({
+        sentExternal: false,
+        mode: 'local_only',
+        message: 'Đã ghi nhận thông tin dự án và lưu dự phòng cục bộ trên trình duyệt.'
+      });
+    }
+
+    var provider = detectProvider(url);
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timeoutId = controller
+      ? setTimeout(function () {
+          controller.abort();
+        }, NOTIFICATION_CONFIG.timeoutMs || 8000)
+      : null;
+
+    var fetchOptions;
+    if (provider === 'google_sheets') {
+      // Google Apps Script Web App nhận text/plain ổn định hơn để tránh lỗi CORS preflight
+      fetchOptions = {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
+      };
+    } else {
+      fetchOptions = {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json'
+        },
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
+      };
+    }
+
+    return fetch(url, fetchOptions)
+      .then(function (res) {
+        if (timeoutId) clearTimeout(timeoutId);
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
+        return {
+          sentExternal: true,
+          mode: provider,
+          message: 'Đã gửi thông báo đăng ký trực tiếp tới hệ thống quản trị & lưu dự phòng an toàn.'
+        };
+      })
+      .catch(function () {
+        if (timeoutId) clearTimeout(timeoutId);
+        return {
+          sentExternal: false,
+          mode: 'backup_fallback',
+          message:
+            'Đã lưu dự phòng thông tin đăng ký trên trình duyệt. (Chưa kết nối được tới webhook ngoài hoặc bị chặn CORS).'
+        };
+      });
+  }
+
+  /* =========================================================
+     6. Form Submission & Validation
      ========================================================= */
   function bindRegistrationForm() {
     var form = document.getElementById('registration-form');
@@ -620,13 +948,18 @@
     var needSelect = document.getElementById('need-select');
     var packageSelect = document.getElementById('package-select');
     var contactInput = document.getElementById('contact-input');
+    var submitBtn = document.getElementById('btn-submit-registration');
     var confirmCard = document.getElementById('registration-confirmation');
+    var deliveryStatusEl = document.getElementById('confirm-delivery-status');
     var confirmGrid = document.getElementById('confirm-summary-grid');
     var btnNewReg = document.getElementById('btn-new-registration');
 
     if (!form) return;
 
-    packageSelect.addEventListener('change', updatePackageHelper);
+    packageSelect.addEventListener('change', function () {
+      updatePackageHelper();
+      syncPricingSelectionVisual(packageSelect.value);
+    });
 
     form.addEventListener('focusin', function () {
       if (!state.directFormTracked) {
@@ -655,43 +988,76 @@
       var selectedPkg = DATA.getPackageById(packageSelect.value);
       var selectedPlatform = platformSelect.value;
       var selectedNeed = needSelect.value;
-      var contactVal = contactInput.value.trim() || 'Ẩn danh (không cung cấp liên hệ)';
+      var rawContact = contactInput.value.trim();
+      var contactVal = rawContact || 'Ẩn danh (không cung cấp liên hệ)';
       var refCode = 'STBC-' + String(Math.floor(1000 + Math.random() * 9000));
-
-      FUNNEL.trackRegistration(
-        'Đăng ký: ' + selectedPkg.code + ' • ' + selectedPlatform + ' (' + projectName + ')'
-      );
-
       var priceDisplay = selectedPkg.priceLabel + (selectedPkg.unitLabel === '/gói' ? '/gói' : '');
 
-      confirmGrid.innerHTML =
-        '<div class="confirm-row"><span>Mã phiếu thử nghiệm</span><strong>' +
-        escapeHtml(refCode) +
-        '</strong></div>' +
-        '<div class="confirm-row"><span>Tên dự án / ý tưởng</span><strong>' +
-        escapeHtml(projectName) +
-        '</strong></div>' +
-        '<div class="confirm-row"><span>Nền tảng ưu tiên</span><strong>' +
-        escapeHtml(selectedPlatform) +
-        '</strong></div>' +
-        '<div class="confirm-row"><span>Gói quan tâm</span><strong>' +
-        escapeHtml(selectedPkg.name + ' (' + priceDisplay + ')') +
-        '</strong></div>' +
-        '<div class="confirm-row"><span>Nhu cầu</span><strong>' +
-        escapeHtml(selectedNeed) +
-        '</strong></div>' +
-        '<div class="confirm-row"><span>Liên hệ (bảo mật)</span><strong>' +
-        escapeHtml(contactVal) +
-        '</strong></div>';
+      var payload = {
+        refCode: refCode,
+        submittedAt: new Date().toISOString(),
+        projectName: projectName,
+        platform: selectedPlatform,
+        packageId: selectedPkg.id,
+        packageCode: selectedPkg.code,
+        packageName: selectedPkg.name,
+        packagePrice: priceDisplay,
+        need: selectedNeed,
+        contact: rawContact || 'Ẩn danh'
+      };
 
-      form.hidden = true;
-      confirmCard.hidden = false;
+      var originalBtnText = submitBtn ? submitBtn.textContent : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Đang gửi đăng ký...';
+      }
+
+      // Luôn lưu dự phòng vào localStorage & cập nhật bộ đếm phễu ngầm
+      FUNNEL.trackRegistration(
+        'Đăng ký: ' + selectedPkg.code + ' • ' + selectedPlatform + ' (' + projectName + ')',
+        payload
+      );
+
+      sendNotificationWebhook(payload).then(function (deliveryResult) {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalBtnText;
+        }
+
+        if (deliveryStatusEl) {
+          deliveryStatusEl.textContent = deliveryResult.message;
+        }
+
+        confirmGrid.innerHTML =
+          '<div class="confirm-row"><span>Mã phiếu đăng ký</span><strong>' +
+          escapeHtml(refCode) +
+          '</strong></div>' +
+          '<div class="confirm-row"><span>Tên dự án / ý tưởng</span><strong>' +
+          escapeHtml(projectName) +
+          '</strong></div>' +
+          '<div class="confirm-row"><span>Nền tảng ưu tiên</span><strong>' +
+          escapeHtml(selectedPlatform) +
+          '</strong></div>' +
+          '<div class="confirm-row"><span>Gói quan tâm</span><strong>' +
+          escapeHtml(selectedPkg.name + ' (' + priceDisplay + ')') +
+          '</strong></div>' +
+          '<div class="confirm-row"><span>Nhu cầu</span><strong>' +
+          escapeHtml(selectedNeed) +
+          '</strong></div>' +
+          '<div class="confirm-row"><span>Liên hệ (bảo mật)</span><strong>' +
+          escapeHtml(contactVal) +
+          '</strong></div>';
+
+        form.hidden = true;
+        confirmCard.hidden = false;
+      });
     });
 
     if (btnNewReg) {
       btnNewReg.addEventListener('click', function () {
         form.reset();
         populateRegistrationFormSelects();
+        syncPricingSelectionVisual(null);
         var contextBanner = document.getElementById('form-context-banner');
         if (contextBanner) contextBanner.hidden = true;
         confirmCard.hidden = true;
@@ -703,7 +1069,7 @@
   }
 
   /* =========================================================
-     6. Global Event Listeners & Mobile Menu
+     7. Global Event Listeners & Shortcuts
      ========================================================= */
   function bindEvents() {
     // Mobile drawer
@@ -735,7 +1101,7 @@
         filterBar.querySelectorAll('.filter-pill').forEach(function (pill) {
           pill.classList.toggle('active', pill === btn);
         });
-        renderArticles();
+        renderArticlesMarquee();
       });
     }
 
@@ -755,7 +1121,7 @@
       });
     }
 
-    // Delegated clicks for packages, samples, articles, and funnel modal
+    // Delegated clicks for packages, pricing cards, samples, and articles
     document.addEventListener('click', function (e) {
       var pkgBtn = e.target.closest('.js-select-package');
       if (pkgBtn) {
@@ -767,6 +1133,20 @@
           need: pkg.defaultNeed,
           contextMessage: 'Đang chọn: ' + pkg.name + ' (' + pkg.priceLabel + ')',
           funnelLabel: source + ' (' + pkg.code + ')'
+        });
+        return;
+      }
+
+      // Click trực tiếp lên thẻ bảng giá (ngoài nút CTA) để làm nổi bật thẻ & đồng bộ xuống form
+      var pricingCard = e.target.closest('#pricing-grid .pricing-card');
+      if (pricingCard) {
+        var cardPkgId = pricingCard.getAttribute('data-package-id');
+        var cardPkg = DATA.getPackageById(cardPkgId);
+        applySelectionToForm({
+          packageId: cardPkg.id,
+          need: cardPkg.defaultNeed,
+          contextMessage: 'Đang chọn: ' + cardPkg.name + ' (' + cardPkg.priceLabel + ')',
+          funnelLabel: 'Chọn thẻ bảng giá: ' + cardPkg.code
         });
         return;
       }
@@ -790,15 +1170,27 @@
         return;
       }
 
-      var articleBtn = e.target.closest('.js-open-article');
-      if (articleBtn) {
-        openArticleModal(articleBtn.getAttribute('data-article-id'));
-        return;
+      var articleCard = e.target.closest('.js-open-article');
+      if (articleCard) {
+        if (marqueeState.didDrag) return;
+        openArticleModal(articleCard.getAttribute('data-article-id'));
       }
+    });
 
-      var funnelBtn = e.target.closest('.js-open-funnel');
-      if (funnelBtn) {
-        openFunnelModal();
+    // Hỗ trợ Enter/Space trên thẻ bảng giá & thẻ bài viết cho accessibility
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        var focusedPricing = document.activeElement && document.activeElement.closest('#pricing-grid .pricing-card');
+        if (focusedPricing && e.target === focusedPricing) {
+          e.preventDefault();
+          focusedPricing.click();
+          return;
+        }
+        var focusedArticle = document.activeElement && document.activeElement.closest('.js-open-article');
+        if (focusedArticle && e.target === focusedArticle) {
+          e.preventDefault();
+          openArticleModal(focusedArticle.getAttribute('data-article-id'));
+        }
       }
     });
 
@@ -821,7 +1213,7 @@
         closeArticleModal();
         navigateToFormWithSelection({
           platform: article ? article.recommendedPlatform : 'TikTok',
-          packageId: 'pkg-0',
+          packageId: state.selectedPackageId || 'pkg-0',
           need: 'Cả hai',
           contextMessage: article
             ? 'Áp dụng kiến thức từ bài: "' + article.title.slice(0, 62) + '..."'
@@ -831,7 +1223,37 @@
       });
     }
 
-    // Funnel Modal controls
+    // Admin PIN Modal controls
+    var pinModal = document.getElementById('admin-pin-modal');
+    var pinClose = document.getElementById('admin-pin-close');
+    var pinCancel = document.getElementById('admin-pin-cancel');
+    var pinForm = document.getElementById('admin-pin-form');
+    var pinInput = document.getElementById('admin-pin-input');
+    var pinError = document.getElementById('admin-pin-error');
+
+    if (pinClose) pinClose.addEventListener('click', closeAdminPinModal);
+    if (pinCancel) pinCancel.addEventListener('click', closeAdminPinModal);
+    if (pinModal) {
+      pinModal.addEventListener('click', function (e) {
+        if (e.target === pinModal) closeAdminPinModal();
+      });
+    }
+    if (pinForm) {
+      pinForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var entered = pinInput ? pinInput.value.trim() : '';
+        if (entered === ADMIN_CONFIG.pinCode) {
+          state.isAdminUnlocked = true;
+          closeAdminPinModal();
+          openFunnelModal();
+        } else if (pinError) {
+          pinError.textContent = 'Mã PIN quản trị chưa đúng.';
+          if (pinInput) pinInput.focus();
+        }
+      });
+    }
+
+    // Hidden Funnel Modal controls
     var funnelModal = document.getElementById('funnel-modal');
     var funnelClose = document.getElementById('funnel-modal-close');
     var funnelDone = document.getElementById('funnel-modal-done-btn');
@@ -858,20 +1280,33 @@
       }
     });
 
+    // Phím tắt ẩn Ctrl + Shift + A cho Quản trị viên & Escape để đóng Modal
     document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        if (state.isAdminUnlocked) {
+          openFunnelModal();
+        } else {
+          openAdminPinModal();
+        }
+        return;
+      }
+
       if (e.key === 'Escape') {
         closeArticleModal();
         closeFunnelModal();
+        closeAdminPinModal();
       }
     });
   }
 
   /* =========================================================
-     7. Initialize
+     8. Initialize
      ========================================================= */
   document.addEventListener('DOMContentLoaded', function () {
     renderPainPoints();
-    renderArticles();
+    renderArticlesMarquee();
+    startArticlesMarqueeLoop();
     renderDiagnosticTabs();
     renderDiagnosticPanel();
     renderPricing();
@@ -882,5 +1317,6 @@
     bindEvents();
 
     FUNNEL.trackPageView();
+    checkAdminAccessOnLoad();
   });
 })(window);

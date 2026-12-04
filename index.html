@@ -292,21 +292,28 @@
         <div class="section-header-row">
           <div>
             <span class="section-kicker">Kiến thức SEO dễ hiểu</span>
-            <h2 class="section-title">Hiểu đúng bản chất trước khi bắt tay làm</h2>
+            <h2 class="section-title">10 Bài viết Nền tảng cho Sinh viên Khởi nghiệp</h2>
             <p class="section-subtitle">
-              Tổng hợp 4 bài viết ngắn gọn, có ví dụ thực tế cho dự án sinh viên — lọc nhanh theo chủ đề bạn quan tâm.
+              Tổng hợp 10 bài viết ngắn gọn về Web SEO &amp; Social SEO — tự động cuộn ngang mượt mà, chạm hoặc di chuột để tạm dừng và bấm vào thẻ để đọc chi tiết.
             </p>
           </div>
           <div class="filter-pills" role="tablist" aria-label="Bộ lọc chủ đề bài viết" id="article-filters">
-            <button type="button" class="filter-pill active" data-filter="Tất cả">Tất cả</button>
+            <button type="button" class="filter-pill active" data-filter="Tất cả">Tất cả (10)</button>
             <button type="button" class="filter-pill" data-filter="Người mới">Người mới</button>
             <button type="button" class="filter-pill" data-filter="Social SEO">Social SEO</button>
             <button type="button" class="filter-pill" data-filter="Web SEO">Web SEO</button>
           </div>
         </div>
 
-        <div class="articles-grid" id="articles-grid">
-          <!-- Rendered by app.js from central data -->
+        <div class="articles-marquee-shell">
+          <div class="articles-marquee-viewport" id="articles-marquee" aria-label="Danh sách bài viết kiến thức SEO cuộn ngang">
+            <div class="articles-marquee-track" id="articles-track">
+              <!-- Rendered by app.js from central data -->
+            </div>
+          </div>
+          <p class="marquee-helper">
+            <span>↔ Kéo hoặc vuốt ngang để xem nhanh • Di chuột vào thẻ để tạm dừng • Bấm <strong>“Đọc bài viết”</strong> để mở toàn văn</span>
+          </p>
         </div>
       </div>
     </section>
@@ -316,9 +323,9 @@
       <div class="container">
         <div class="section-header centered">
           <span class="section-kicker">Minh họa năng lực thực tế</span>
-          <h2 class="section-title">Mẫu Chẩn Đoán &amp; Hỗ Trợ Tối Ưu Mẫu</h2>
+          <h2 class="section-title">Mẫu Chẩn Đoán &amp; Hỗ Trợ Tối Ưu Mẫu (6 Ngành Phổ Biến)</h2>
           <p class="section-subtitle">
-            Xem trước cách <strong>SEO to be CEO</strong> bắt bệnh hiển thị, gợi ý từ khóa và chỉnh sửa mẫu cho 2 tình huống phổ biến nhất của sinh viên khởi nghiệp.
+            Xem trước cách <strong>SEO to be CEO</strong> bắt bệnh hiển thị, gợi ý từ khóa, chỉnh sửa mẫu và hướng dẫn phần sinh viên tự duy trì sau bàn giao.
           </p>
         </div>
 
@@ -339,7 +346,7 @@
           <span class="section-kicker">Bảng giá sinh viên minh bạch</span>
           <h2 class="section-title">3 Gói Tư vấn &amp; Hỗ trợ SEO Tinh gọn</h2>
           <p class="section-subtitle">
-            Bắt đầu thử nghiệm hoàn toàn miễn phí với <strong>Gói 0</strong> trước khi cân nhắc các gói lộ trình chuyên sâu hơn.
+            Nhấn chọn trực tiếp vào gói phù hợp với giai đoạn dự án của bạn để đồng bộ ngay xuống Form đăng ký bên dưới.
           </p>
         </div>
 
@@ -457,7 +464,7 @@
               </p>
             </div>
 
-            <button type="submit" class="btn btn-primary btn-lg btn-block">
+            <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-submit-registration">
               Xác nhận Đăng ký Tư vấn / Thử nghiệm
             </button>
           </form>
@@ -466,8 +473,8 @@
           <div class="confirmation-card" id="registration-confirmation" hidden aria-live="polite">
             <div class="confirm-icon" aria-hidden="true">✓</div>
             <h3>Đăng ký thành công!</h3>
-            <p class="confirm-subtitle">
-              Hệ thống đã ghi nhận thông tin dự án và cập nhật số liệu vào phễu chuyển đổi thử nghiệm.
+            <p class="confirm-subtitle" id="confirm-delivery-status">
+              Hệ thống đã ghi nhận thông tin dự án của bạn. Chúng tôi sẽ phản hồi theo thông tin bạn đã cung cấp.
             </p>
             <div class="confirm-summary-grid" id="confirm-summary-grid">
               <!-- Populated dynamically with exact package, platform, need -->
@@ -476,9 +483,9 @@
               <button type="button" class="btn btn-outline" id="btn-new-registration">
                 Đăng ký thêm dự án khác
               </button>
-              <button type="button" class="btn btn-primary js-open-funnel">
-                Xem Thống kê Phễu (Demo)
-              </button>
+              <a href="#mau-chan-doan" class="btn btn-primary">
+                Xem thêm Mẫu chẩn đoán
+              </a>
             </div>
           </div>
         </div>
@@ -525,25 +532,24 @@
       </div>
 
       <div class="footer-demo-box">
-        <h4>Theo dõi minh chứng thử nghiệm</h4>
+        <h4>Bắt đầu cùng SEO to be CEO</h4>
         <p>
-          Mở bảng thống kê phễu lưu qua trình duyệt (<code>localStorage</code>) để kiểm tra tỷ lệ chuyển đổi và chụp ảnh minh chứng báo cáo nhóm.
+          Không ép lập website tốn kém — ưu tiên tối ưu đúng kênh mang lại khách hàng có nhu cầu thật với chi phí sinh viên.
         </p>
-        <button type="button" class="btn btn-teal-outline js-open-funnel" id="footer-funnel-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M3 3v18h18"></path>
-            <path d="M18 17V9"></path>
-            <path d="M13 17V5"></path>
-            <path d="M8 17v-3"></path>
-          </svg>
-          Thống kê Phễu (Demo)
+        <button
+          type="button"
+          class="btn btn-teal-outline js-select-package"
+          data-package-id="pkg-0"
+          data-source="Footer CTA"
+        >
+          Nhận chẩn đoán miễn phí (0đ)
         </button>
       </div>
     </div>
 
     <div class="container footer-bottom">
       <span>© 2026 SEO to be CEO • Dự án học phần Khởi nghiệp &amp; Đổi mới sáng tạo</span>
-      <span>Dữ liệu gói &amp; phễu được đồng bộ tập trung trên trình duyệt</span>
+      <span>Tư vấn định hướng &amp; hỗ trợ tối ưu Web &amp; Social SEO minh bạch phạm vi</span>
     </div>
   </footer>
 
@@ -566,19 +572,44 @@
     </div>
   </div>
 
-  <!-- Modal Thống Kê Phễu (Demo) -->
+  <!-- Modal Nhập Mã PIN Quản Trị (Chỉ mở qua phím tắt Ctrl + Shift + A) -->
+  <div class="modal-backdrop" id="admin-pin-modal" hidden role="dialog" aria-modal="true" aria-labelledby="admin-pin-title">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <div>
+          <span class="section-kicker">Khu vực quản trị</span>
+          <h3 id="admin-pin-title" class="modal-title-sm">Xác thực Quản trị viên</h3>
+        </div>
+        <button type="button" class="modal-close" id="admin-pin-close" aria-label="Đóng hộp thoại PIN">✕</button>
+      </div>
+      <form id="admin-pin-form" class="modal-body" novalidate>
+        <p class="funnel-note">Nhập mã PIN quản trị để mở bảng thống kê phễu chuyển đổi và danh sách đăng ký dự phòng.</p>
+        <div class="form-group">
+          <label for="admin-pin-input">Mã PIN quản trị</label>
+          <input type="password" id="admin-pin-input" placeholder="Nhập mã PIN..." autocomplete="off" required />
+          <span class="field-error" id="admin-pin-error" aria-live="polite"></span>
+        </div>
+        <div class="confirm-actions">
+          <button type="button" class="btn btn-outline" id="admin-pin-cancel">Hủy</button>
+          <button type="submit" class="btn btn-primary">Mở Thống kê Phễu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Thống Kê Phễu (Chỉ Admin xem được qua ?admin=seo2026 hoặc Ctrl + Shift + A) -->
   <div class="modal-backdrop" id="funnel-modal" hidden role="dialog" aria-modal="true" aria-labelledby="funnel-modal-title">
     <div class="modal-dialog modal-md">
       <div class="modal-header">
         <div>
-          <span class="section-kicker">Minh chứng đo lường MVP</span>
-          <h3 id="funnel-modal-title" class="modal-title-sm">Bảng Thống Kê Phễu Chuyển Đổi (Demo)</h3>
+          <span class="section-kicker">Chế độ Quản trị • Đo lường MVP</span>
+          <h3 id="funnel-modal-title" class="modal-title-sm">Bảng Thống Kê Phễu Chuyển Đổi</h3>
         </div>
         <button type="button" class="modal-close" id="funnel-modal-close" aria-label="Đóng bảng thống kê">✕</button>
       </div>
       <div class="modal-body">
         <p class="funnel-note">
-          Số liệu được lưu tự động trên <code>localStorage</code> theo thời gian thực khi người dùng tương tác trên trang.
+          Số liệu được ghi nhận ngầm trên <code>localStorage</code> theo thời gian thực khi người dùng truy cập và tương tác.
         </p>
 
         <div class="funnel-stats-grid" id="funnel-stats-grid">
@@ -590,6 +621,13 @@
         </div>
 
         <div class="funnel-log-box">
+          <h4>Đăng ký dự phòng gần nhất (<span id="funnel-backup-count">0</span>)</h4>
+          <ul class="funnel-events-list" id="funnel-registrations-list">
+            <!-- Populated dynamically -->
+          </ul>
+        </div>
+
+        <div class="funnel-log-box" style="margin-top: 14px;">
           <h4>Nhật ký hành vi gần nhất</h4>
           <ul class="funnel-events-list" id="funnel-events-list">
             <!-- Populated dynamically -->
