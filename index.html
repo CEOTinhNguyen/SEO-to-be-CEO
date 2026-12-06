@@ -452,6 +452,13 @@
         </div>
 
         <div class="register-card">
+          <div class="admin-quick-bar" id="admin-quick-fill-bar" hidden>
+            <span>Chế độ Admin:</span>
+            <button type="button" class="btn btn-sm btn-outline" id="admin-quick-fill-btn">
+              ⚡ Điền dữ liệu test nhanh
+            </button>
+          </div>
+
           <div class="form-context-banner" id="form-context-banner" hidden>
             <span id="form-context-text"></span>
           </div>
@@ -511,6 +518,8 @@
                 <span>Cam kết bảo mật &amp; ẩn danh dữ liệu: Thông tin chỉ phục vụ tư vấn thử nghiệm, không chia sẻ cho bên thứ ba.</span>
               </p>
             </div>
+
+            <p class="field-error form-submit-error" id="form-submit-error" aria-live="polite"></p>
 
             <button type="submit" class="btn btn-primary btn-lg btn-block" id="btn-submit-registration">
               Xác nhận Đăng ký Tư vấn / Thử nghiệm
@@ -703,9 +712,14 @@
         </div>
       </div>
       <div class="modal-footer space-between">
-        <button type="button" class="btn btn-danger-outline" id="funnel-reset-btn">
-          Reset số liệu test
-        </button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn btn-danger-outline" id="funnel-reset-btn">
+            Reset số liệu test
+          </button>
+          <button type="button" class="btn btn-outline" id="funnel-quick-fill-btn">
+            ⚡ Điền dữ liệu test nhanh
+          </button>
+        </div>
         <button type="button" class="btn btn-primary" id="funnel-modal-done-btn">
           Đóng bảng thống kê
         </button>

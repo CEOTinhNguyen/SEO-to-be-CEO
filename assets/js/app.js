@@ -1,32 +1,13 @@
 /**
  * =========================================================================
- * CẤU HÌNH NHẬN THÔNG BÁO KHI CÓ NGƯỜI ĐĂNG KÝ FORM (DỄ DÀNG THAY ĐỔI)
+ * CẤU HÌNH API WEB3FORMS GỬI THÔNG BÁO ĐĂNG KÝ VỀ EMAIL
  * =========================================================================
- * Hướng dẫn dán link nhận thông báo về Email hoặc Google Sheets của bạn:
- *
- * Cách 1 — Dùng Formspree (Gửi thẳng về Email cá nhân, miễn phí, không cần code):
- *   1. Truy cập https://formspree.io -> tạo Form mới -> copy Endpoint URL.
- *   2. Dán URL vào `endpointUrl` bên dưới, ví dụ:
- *      endpointUrl: 'https://formspree.io/f/xabcdefg'
- *
- * Cách 2 — Dùng Google Apps Script Webhook (Lưu thẳng vào Google Sheets):
- *   1. Mở Google Sheets -> Tiện ích mở rộng -> Apps Script -> tạo hàm doPost(e).
- *   2. Triển khai (Deploy) dưới dạng Web App (Who has access: Anyone).
- *   3. Copy URL có dạng .../exec và dán vào `endpointUrl` bên dưới, ví dụ:
- *      endpointUrl: 'https://script.google.com/macros/s/AKfycb.../exec'
- *
- * Lưu ý: Khi để trống `endpointUrl: ''`, form vẫn hoạt động bình thường
- * và tự động lưu dữ liệu dự phòng vào localStorage của trình duyệt.
+ * Đổi Access Key bên dưới nếu bạn muốn gửi thông báo về một địa chỉ Email khác
+ * tại https://web3forms.com
  * =========================================================================
  */
-var NOTIFICATION_CONFIG = {
-  // Dán Formspree URL hoặc Google Apps Script Web App URL của bạn vào giữa cặp dấu nháy đơn:
-  endpointUrl: '',
-  // 'auto' (tự nhận diện Formspree / Google Sheets), 'formspree', hoặc 'google_sheets'
-  provider: 'auto',
-  // Thời gian chờ tối đa khi gửi ra ngoài (ms)
-  timeoutMs: 8000
-};
+const WEB3FORMS_ACCESS_KEY = "11bf5286-6b5b-44ec-ac5f-6be67e211170";
+const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 
 /**
  * SEO to be CEO — Main Application Logic
@@ -90,6 +71,263 @@ var NOTIFICATION_CONFIG = {
     return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
   }
 
+  function getArticleThumbSvg(articleId) {
+    var visuals = {
+      'art-1':
+        '<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">' +
+        '<rect width="320" height="180" fill="#F0FDFA"/>' +
+        '<rect x="24" y="24" width="272" height="132" rx="14" fill="#FFFFFF" stroke="#CCFBF1" stroke-width="2"/>' +
+        '<rect x="42" y="44" width="170" height="26" rx="13" fill="#0A2540"/>' +
+        '<circle cx="56" cy="57" r="5" stroke="#2DD4BF" stroke-width="2"/>' +
+        '<line x1="60" y1="61" x2="64" y2="65" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round"/>' +
+        '<rect x="72" y="54" width="112" height="6" rx="3" fill="#5EEAD4"/>' +
+        '<path d="M46 126L88 102L126 112L172 82L218 90L268 58" stroke="#0D9488" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="268" cy="58" r="6" fill="#0A2540" stroke="#5EEAD4" stroke-width="2.5"/>' +
+        '<rect x="42" y="136" width="84" height="8" rx="4" fill="#CBD5E1"/>' +
+        '<rect x="136" y="136" width="60" height="8" rx="4" fill="#99F6E4"/>' +
+        '</svg>',
+      'art-2':
+        '<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">' +
+        '<rect width="320" height="180" fill="#0A2540"/>' +
+        '<rect x="24" y="26" width="80" height="128" rx="12" fill="#12365C" stroke="#2DD4BF" stroke-width="1.5"/>' +
+        '<circle cx="64" cy="64" r="16" fill="#0D9488"/>' +
+        '<polygon points="60,57 72,64 60,71" fill="#FFFFFF"/>' +
+        '<rect x="38" y="94" width="52" height="7" rx="3.5" fill="#5EEAD4"/>' +
+        '<rect x="38" y="108" width="40" height="6" rx="3" fill="#94A3B8"/>' +
+        '<rect x="122" y="26" width="174" height="128" rx="12" fill="#FFFFFF"/>' +
+        '<rect x="138" y="42" width="142" height="22" rx="6" fill="#F1F5F9"/>' +
+        '<circle cx="152" cy="53" r="5" stroke="#0D9488" stroke-width="2"/>' +
+        '<rect x="164" y="50" width="84" height="6" rx="3" fill="#0A2540"/>' +
+        '<rect x="138" y="76" width="142" height="12" rx="4" fill="#CCFBF1"/>' +
+        '<rect x="138" y="96" width="110" height="8" rx="4" fill="#CBD5E1"/>' +
+        '<rect x="138" y="112" width="128" height="8" rx="4" fill="#E2E8F0"/>' +
+        '</svg>',
+      'art-3':
+        '<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">' +
+        '<rect width="320" height="180" fill="#F8FAFC"/>' +
+        '<circle cx="96" cy="90" r="46" fill="#0A2540"/>' +
+        '<circle cx="96" cy="90" r="22" fill="#0D9488"/>' +
+        '<circle cx="96" cy="90" r="8" fill="#FFFFFF"/>' +
+        '<path d="M156 62H272M156 90H252M156 118H232" stroke="#CBD5E1" stroke-width="8" stroke-linecap="round"/>' +
+        '<path d="M156 62H238" stroke="#0D9488" stroke-width="8" stroke-linecap="round"/>' +
+        '<rect x="244" y="50" width="44" height="24" rx="12" fill="#CCFBF1"/>' +
+        '<text x="266" y="66" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="700">1-2</text>' +
+        '</svg>',
+      'art-4':
+        '<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">' +
+        '<rect width="320" height="180" fill="#F0FDFA"/>' +
+        '<rect x="44" y="22" width="232" height="136" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>' +
+        '<rect x="64" y="38" width="18" height="18" rx="5" fill="#0D9488"/>' +
+        '<path d="M69 47L72 50L78 44" stroke="#FFF" stroke-width="2" stroke-linecap="round"/>' +
+        '<rect x="92" y="43" width="150" height="8" rx="4" fill="#0A2540"/>' +
+        '<rect x="64" y="68" width="18" height="18" rx="5" fill="#0D9488"/>' +
+        '<path d="M69 77L72 80L78 74" stroke="#FFF" stroke-width="2" stroke-linecap="round"/>' +
+        '<rect x="92" y="73" width="132" height="8" rx="4" fill="#475569"/>' +
+        '<rect x="64" y="98" width="18" height="18" rx="5" fill="#0D9488"/>' +
+        '<path d="M69 107L72 110L78 104" stroke="#FFF" stroke-width="2" stroke-linecap="round"/>' +
+        '<rect x="92" y="103" width="160" height="8" rx="4" fill="#475569"/>' +
+        '<rect x="64" y="128" width="18" height="18" rx="5" fill="#99F6E4"/>' +
+        '<rect x="92" y="133" width="118" height="8" rx="4" fill="#94A3B8"/>' +
+        '</svg>',
+      'art-5':
+        '<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">' +
+        '<rect width="320" height="180" fill="#0F2F52"/>' +
+        '<rect x="26" y="34" width="84" height="32" rx="16" fill="#1E4B7A"/>' +
+        '<text x="68" y="54" text-anchor="middle" fill="#E2E8F0" font-size="11" font-weight="700">Sản phẩm</text>' +
+        '<rect x="118" y="34" width="88" height="32" rx="16" fill="#0D9488"/>' +
+        '<text x="162" y="54" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">Ngân sách</text>' +
+        '<rect x="214" y="34" width="80" height="32" rx="16" fill="#1E4B7A"/>' +
+        '<text x="254" y="54" text-anchor="middle" fill="#5EEAD4" font-size="11" font-weight="700">Khu vực</text>' +
+        '<path d="M160 76V96" stroke="#5EEAD4" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<rect x="44" y="104" width="232" height="44" rx="22" fill="#FFFFFF"/>' +
+        '<circle cx="70" cy="126" r="8" stroke="#0D9488" stroke-width="2.5"/>' +
+        '<line x1="76" y1="132" x2="82" y2="138" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<rect x="94" y="121" width="156" height="10" rx="5" fill="#0A2540"/>' +
+        '</svg>',
+      'art-6':
+        '<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">' +
+        '<rect width="320" height="180" fill="#F8FAFC"/>' +
+        '<rect x="32" y="28" width="256" height="124" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>' +
+        '<rect x="52" y="46" width="160" height="14" rx="7" fill="#0D9488"/>' +
+        '<rect x="52" y="70" width="216" height="8" rx="4" fill="#CBD5E1"/>' +
+        '<rect x="52" y="84" width="190" height="8" rx="4" fill="#E2E8F0"/>' +
+        '<rect x="52" y="108" width="104" height="28" rx="8" fill="#0A2540"/>' +
+        '<text x="104" y="126" text-anchor="middle" fill="#5EEAD4" font-size="11" font-weight="700">CTR +45%</text>' +
+        '<rect x="168" y="108" width="100" height="28" rx="8" fill="#F0FDFA" stroke="#0D9488"/>' +
+        '<text x="218" y="126" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="700">Đúng Intent</text>' +
+        '</svg>',
+      'art-7':
+        '<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">' +
+        '<rect width="320" height="180" fill="#F0FDFA"/>' +
+        '<rect x="36" y="24" width="248" height="32" rx="8" fill="#0A2540"/>' +
+        '<text x="58" y="45" fill="#5EEAD4" font-size="13" font-weight="800">H1</text>' +
+        '<rect x="90" y="36" width="150" height="8" rx="4" fill="#FFFFFF"/>' +
+        '<rect x="56" y="68" width="228" height="26" rx="7" fill="#FFFFFF" stroke="#0D9488" stroke-width="1.5"/>' +
+        '<text x="74" y="85" fill="#0D9488" font-size="12" font-weight="800">H2</text>' +
+        '<rect x="104" y="77" width="130" height="7" rx="3.5" fill="#0A2540"/>' +
+        '<rect x="76" y="104" width="208" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+        '<text x="92" y="119" fill="#64748B" font-size="11" font-weight="700">H3</text>' +
+        '<rect x="120" y="112" width="115" height="6" rx="3" fill="#94A3B8"/>' +
+        '<rect x="76" y="134" width="208" height="22" rx="6" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+        '<text x="92" y="149" fill="#64748B" font-size="11" font-weight="700">H3</text>' +
+        '<rect x="120" y="142" width="96" height="6" rx="3" fill="#94A3B8"/>' +
+        '</svg>',
+      'art-8':
+        '<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">' +
+        '<rect width="320" height="180" fill="#0A2540"/>' +
+        '<rect x="32" y="26" width="144" height="96" rx="12" fill="#12365C" stroke="#5EEAD4" stroke-width="1.5"/>' +
+        '<circle cx="72" cy="60" r="12" fill="#2DD4BF"/>' +
+        '<path d="M46 106L84 74L114 96L138 78L164 106H46Z" fill="#0D9488"/>' +
+        '<rect x="32" y="132" width="144" height="24" rx="6" fill="#FFFFFF"/>' +
+        '<text x="104" y="148" text-anchor="middle" fill="#0A2540" font-size="10" font-weight="700">ALT: qua-tang.jpg</text>' +
+        '<rect x="192" y="26" width="96" height="130" rx="14" fill="#FFFFFF"/>' +
+        '<rect x="206" y="42" width="68" height="22" rx="6" fill="#CCFBF1"/>' +
+        '<text x="240" y="57" text-anchor="middle" fill="#0F766E" font-size="10" font-weight="800">HOOK</text>' +
+        '<circle cx="240" cy="96" r="16" fill="#0A2540"/>' +
+        '<polygon points="236,89 248,96 236,103" fill="#5EEAD4"/>' +
+        '<rect x="212" y="124" width="56" height="6" rx="3" fill="#94A3B8"/>' +
+        '</svg>',
+      'art-9':
+        '<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">' +
+        '<rect width="320" height="180" fill="#F8FAFC"/>' +
+        '<rect x="28" y="24" width="264" height="132" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>' +
+        '<rect x="54" y="102" width="26" height="34" rx="4" fill="#CCFBF1"/>' +
+        '<rect x="94" y="84" width="26" height="52" rx="4" fill="#5EEAD4"/>' +
+        '<rect x="134" y="68" width="26" height="68" rx="4" fill="#0D9488"/>' +
+        '<rect x="174" y="48" width="26" height="88" rx="4" fill="#0A2540"/>' +
+        '<rect x="216" y="48" width="58" height="24" rx="8" fill="#F0FDFA" stroke="#0D9488"/>' +
+        '<text x="245" y="64" text-anchor="middle" fill="#0F766E" font-size="10" font-weight="800">CTR ↑</text>' +
+        '<rect x="216" y="82" width="58" height="24" rx="8" fill="#0A2540"/>' +
+        '<text x="245" y="98" text-anchor="middle" fill="#5EEAD4" font-size="10" font-weight="800">Clicks</text>' +
+        '</svg>',
+      'art-10':
+        '<svg viewBox="0 0 320 180" fill="none" aria-hidden="true">' +
+        '<rect width="320" height="180" fill="#F0FDFA"/>' +
+        '<path d="M24 120H296M80 24V156M220 24V156" stroke="#CCFBF1" stroke-width="4"/>' +
+        '<circle cx="150" cy="88" r="46" fill="rgba(13,148,136,0.14)" stroke="#0D9488" stroke-dasharray="5 4" stroke-width="2"/>' +
+        '<path d="M150 42C132 42 118 56 118 74C118 98 150 124 150 124C150 124 182 98 182 74C182 56 168 42 150 42Z" fill="#0A2540"/>' +
+        '<circle cx="150" cy="74" r="11" fill="#5EEAD4"/>' +
+        '<rect x="96" y="136" width="108" height="22" rx="11" fill="#FFFFFF" stroke="#0D9488"/>' +
+        '<text x="150" y="151" text-anchor="middle" fill="#0F766E" font-size="10" font-weight="700">Khu vực KTX / ĐH</text>' +
+        '</svg>'
+    };
+    return visuals[articleId] || visuals['art-1'];
+  }
+
+  function getCaseBannerSvg(caseId) {
+    var banners = {
+      'cs-ai-tools':
+        '<svg viewBox="0 0 360 180" fill="none" aria-hidden="true">' +
+        '<rect width="360" height="180" fill="#0A2540"/>' +
+        '<circle cx="300" cy="36" r="54" fill="#0D9488" opacity="0.24"/>' +
+        '<rect x="28" y="34" width="170" height="112" rx="14" fill="#12365C" stroke="#2DD4BF" stroke-width="1.5"/>' +
+        '<rect x="44" y="54" width="106" height="10" rx="5" fill="#5EEAD4"/>' +
+        '<rect x="44" y="74" width="136" height="8" rx="4" fill="#94A3B8"/>' +
+        '<rect x="44" y="90" width="118" height="8" rx="4" fill="#94A3B8"/>' +
+        '<rect x="44" y="112" width="76" height="20" rx="10" fill="#0D9488"/>' +
+        '<text x="82" y="126" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800">AI PROMPT</text>' +
+        '<path d="M256 54L264 74L284 82L264 90L256 110L248 90L228 82L248 74L256 54Z" fill="#5EEAD4"/>' +
+        '<circle cx="298" cy="116" r="14" fill="#2DD4BF" opacity="0.8"/>' +
+        '</svg>',
+      'cs-ecommerce':
+        '<svg viewBox="0 0 360 180" fill="none" aria-hidden="true">' +
+        '<rect width="360" height="180" fill="#F0FDFA"/>' +
+        '<rect x="30" y="34" width="110" height="112" rx="14" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>' +
+        '<path d="M62 66H108L102 114H68L62 66Z" fill="#0A2540"/>' +
+        '<path d="M74 66C74 56 96 56 96 66" stroke="#0D9488" stroke-width="3"/>' +
+        '<rect x="164" y="38" width="166" height="46" rx="12" fill="#0A2540"/>' +
+        '<text x="247" y="66" text-anchor="middle" fill="#5EEAD4" font-size="13" font-weight="800">TikTok Shop • Shopee</text>' +
+        '<rect x="164" y="96" width="166" height="50" rx="12" fill="#FFFFFF" stroke="#CBD5E1"/>' +
+        '<rect x="180" y="114" width="90" height="8" rx="4" fill="#0D9488"/>' +
+        '<rect x="282" y="109" width="34" height="18" rx="9" fill="#CCFBF1"/>' +
+        '</svg>',
+      'cs-wellness':
+        '<svg viewBox="0 0 360 180" fill="none" aria-hidden="true">' +
+        '<rect width="360" height="180" fill="#ECFDF5"/>' +
+        '<circle cx="110" cy="90" r="52" fill="#FFFFFF" stroke="#0D9488" stroke-width="2"/>' +
+        '<path d="M88 92C88 74 106 60 128 62C128 84 114 102 88 92Z" fill="#0D9488"/>' +
+        '<path d="M110 112C102 96 112 80 130 78" stroke="#0A2540" stroke-width="3" stroke-linecap="round"/>' +
+        '<rect x="184" y="42" width="144" height="28" rx="14" fill="#0A2540"/>' +
+        '<text x="256" y="60" text-anchor="middle" fill="#5EEAD4" font-size="11" font-weight="700">100% Minh bạch Calo</text>' +
+        '<rect x="184" y="82" width="144" height="56" rx="12" fill="#FFFFFF" stroke="#A7F3D0"/>' +
+        '<rect x="200" y="98" width="110" height="8" rx="4" fill="#0D9488"/>' +
+        '<rect x="200" y="114" width="84" height="8" rx="4" fill="#94A3B8"/>' +
+        '</svg>',
+      'cs-pet-urban':
+        '<svg viewBox="0 0 360 180" fill="none" aria-hidden="true">' +
+        '<rect width="360" height="180" fill="#F8FAFC"/>' +
+        '<rect x="28" y="28" width="304" height="124" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>' +
+        '<circle cx="96" cy="98" r="22" fill="#0A2540"/>' +
+        '<circle cx="72" cy="70" r="9" fill="#0D9488"/>' +
+        '<circle cx="96" cy="60" r="9" fill="#0D9488"/>' +
+        '<circle cx="120" cy="70" r="9" fill="#0D9488"/>' +
+        '<rect x="152" y="54" width="152" height="28" rx="14" fill="#F0FDFA" stroke="#0D9488"/>' +
+        '<text x="228" y="72" text-anchor="middle" fill="#0F766E" font-size="11" font-weight="700">Local Maps • Gần đây</text>' +
+        '<rect x="152" y="96" width="144" height="10" rx="5" fill="#0A2540"/>' +
+        '<rect x="152" y="114" width="108" height="8" rx="4" fill="#94A3B8"/>' +
+        '</svg>',
+      'cs-skills-edu':
+        '<svg viewBox="0 0 360 180" fill="none" aria-hidden="true">' +
+        '<rect width="360" height="180" fill="#0F2F52"/>' +
+        '<polygon points="104,48 164,74 104,100 44,74" fill="#2DD4BF"/>' +
+        '<path d="M68 86V116C68 124 140 124 140 116V86" stroke="#FFFFFF" stroke-width="3" fill="none"/>' +
+        '<rect x="190" y="44" width="136" height="92" rx="12" fill="#FFFFFF"/>' +
+        '<rect x="206" y="62" width="104" height="10" rx="5" fill="#0A2540"/>' +
+        '<rect x="206" y="82" width="88" height="8" rx="4" fill="#0D9488"/>' +
+        '<rect x="206" y="102" width="96" height="18" rx="9" fill="#CCFBF1"/>' +
+        '<text x="254" y="115" text-anchor="middle" fill="#0F766E" font-size="10" font-weight="800">HỌC THỬ NGAY</text>' +
+        '</svg>',
+      'cs-green-eco':
+        '<svg viewBox="0 0 360 180" fill="none" aria-hidden="true">' +
+        '<rect width="360" height="180" fill="#F0FDF4"/>' +
+        '<circle cx="102" cy="90" r="46" fill="#0D9488"/>' +
+        '<path d="M84 88L102 64L120 88M120 96L102 120L84 96" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<rect x="172" y="42" width="156" height="96" rx="14" fill="#FFFFFF" stroke="#BBF7D0" stroke-width="2"/>' +
+        '<rect x="190" y="60" width="120" height="12" rx="6" fill="#0A2540"/>' +
+        '<rect x="190" y="82" width="96" height="8" rx="4" fill="#0D9488"/>' +
+        '<rect x="190" y="102" width="110" height="18" rx="9" fill="#DCFCE7"/>' +
+        '<text x="245" y="115" text-anchor="middle" fill="#166534" font-size="10" font-weight="700">Tái chế &amp; Bền vững</text>' +
+        '</svg>',
+      'cs-creative-ugc':
+        '<svg viewBox="0 0 360 180" fill="none" aria-hidden="true">' +
+        '<rect width="360" height="180" fill="#0A2540"/>' +
+        '<rect x="34" y="30" width="116" height="120" rx="14" fill="#12365C" stroke="#5EEAD4" stroke-width="2"/>' +
+        '<circle cx="92" cy="84" r="22" fill="#0D9488"/>' +
+        '<polygon points="86,74 104,84 86,94" fill="#FFFFFF"/>' +
+        '<rect x="52" y="122" width="80" height="8" rx="4" fill="#5EEAD4"/>' +
+        '<rect x="172" y="36" width="154" height="108" rx="14" fill="#FFFFFF"/>' +
+        '<rect x="190" y="54" width="118" height="12" rx="6" fill="#0A2540"/>' +
+        '<rect x="190" y="76" width="96" height="8" rx="4" fill="#94A3B8"/>' +
+        '<rect x="190" y="98" width="108" height="24" rx="12" fill="#F0FDFA" stroke="#0D9488"/>' +
+        '<text x="244" y="114" text-anchor="middle" fill="#0F766E" font-size="10" font-weight="800">UGC • PORTFOLIO</text>' +
+        '</svg>',
+      'cs-local-travel':
+        '<svg viewBox="0 0 360 180" fill="none" aria-hidden="true">' +
+        '<rect width="360" height="180" fill="#F0FDFA"/>' +
+        '<path d="M24 148L98 78L152 122L214 58L298 148H24Z" fill="#CCFBF1"/>' +
+        '<path d="M24 148L98 78L152 122L214 58L298 148" stroke="#0D9488" stroke-width="3" stroke-linejoin="round"/>' +
+        '<circle cx="282" cy="48" r="18" fill="#0A2540"/>' +
+        '<circle cx="282" cy="48" r="7" fill="#5EEAD4"/>' +
+        '<rect x="180" y="114" width="152" height="34" rx="12" fill="#FFFFFF" stroke="#0D9488"/>' +
+        '<text x="256" y="135" text-anchor="middle" fill="#0A2540" font-size="11" font-weight="700">Lịch trình &amp; Bản địa</text>' +
+        '</svg>'
+    };
+    return banners[caseId] || banners['cs-ai-tools'];
+  }
+
+  function getPackageIconSvg(pkgId) {
+    if (pkgId === 'pkg-0') {
+      // Kính lúp chẩn đoán khởi đầu
+      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>';
+    }
+    if (pkgId === 'pkg-1') {
+      // Bản đồ lộ trình & tối ưu nền tảng
+      return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>';
+    }
+    // Tên lửa / bệ phóng tăng trưởng toàn diện (pkg-2)
+    return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>';
+  }
+
   /* =========================================================
      1. Render Sections from Central Data
      ========================================================= */
@@ -124,6 +362,9 @@ var NOTIFICATION_CONFIG = {
       escapeHtml(art.title) +
       '">' +
       '<div>' +
+      '<div class="article-thumb">' +
+      getArticleThumbSvg(art.id) +
+      '</div>' +
       '<div class="article-meta">' +
       '<span class="badge-topic">' +
       escapeHtml(art.category) +
@@ -411,6 +652,9 @@ var NOTIFICATION_CONFIG = {
           escapeHtml(cs.industryName) +
           '">' +
           '<div>' +
+          '<div class="case-banner">' +
+          getCaseBannerSvg(cs.id) +
+          '</div>' +
           '<div class="case-card-top">' +
           '<span class="case-industry-badge">Ngành ' +
           escapeHtml(cs.industryNumber) +
@@ -571,6 +815,9 @@ var NOTIFICATION_CONFIG = {
           escapeHtml(pkg.id) +
           '">' +
           '<span class="pkg-selected-pill">✓ Đang chọn</span>' +
+          '<div class="pkg-icon-badge">' +
+          getPackageIconSvg(pkg.id) +
+          '</div>' +
           '<span class="pkg-badge">' +
           escapeHtml(pkg.badge) +
           '</span>' +
@@ -1011,6 +1258,47 @@ var NOTIFICATION_CONFIG = {
     document.body.style.overflow = '';
   }
 
+  function unlockAdminMode(shouldOpenModal) {
+    state.isAdminUnlocked = true;
+    var quickBar = document.getElementById('admin-quick-fill-bar');
+    if (quickBar) {
+      quickBar.hidden = false;
+    }
+    if (shouldOpenModal) {
+      openFunnelModal();
+    }
+  }
+
+  function fillQuickTestFormData(scrollToForm) {
+    var projectInput = document.getElementById('project-name');
+    var contactInput = document.getElementById('contact-input');
+    var formErrorEl = document.getElementById('form-submit-error');
+    var projectError = document.getElementById('project-name-error');
+
+    applySelectionToForm({
+      platform: 'TikTok',
+      packageId: 'pkg-0',
+      need: 'Cả hai',
+      contextMessage: 'Chế độ Admin: Đã điền dữ liệu test nhanh cho Gói 0 (0 VNĐ)'
+    });
+
+    if (projectInput) {
+      projectInput.value = 'Tiệm Ăn Vặt & Trà Sữa KTX Mây Corner (Test)';
+    }
+    if (contactInput) {
+      contactInput.value = '0901234567 / test.seotobeceo@gmail.com';
+    }
+    if (projectError) projectError.textContent = '';
+    if (formErrorEl) formErrorEl.textContent = '';
+
+    if (scrollToForm) {
+      var registerSection = document.getElementById('dang-ky');
+      if (registerSection) {
+        registerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
+
   function checkAdminAccessOnLoad() {
     try {
       var params = new URLSearchParams(global.location.search);
@@ -1018,7 +1306,7 @@ var NOTIFICATION_CONFIG = {
         global.location.hash &&
         global.location.hash.indexOf(ADMIN_CONFIG.urlParam + '=' + ADMIN_CONFIG.urlSecret) !== -1;
       if (params.get(ADMIN_CONFIG.urlParam) === ADMIN_CONFIG.urlSecret || hashMatches) {
-        state.isAdminUnlocked = true;
+        unlockAdminMode(false);
         setTimeout(openFunnelModal, 250);
       }
     } catch (e) {
@@ -1027,99 +1315,37 @@ var NOTIFICATION_CONFIG = {
   }
 
   /* =========================================================
-     5. External Notification Dispatch + Local Backup
+     5. Web3Forms Email Notification + Local Backup
      ========================================================= */
-  function detectProvider(url) {
-    if (NOTIFICATION_CONFIG.provider && NOTIFICATION_CONFIG.provider !== 'auto') {
-      return NOTIFICATION_CONFIG.provider;
-    }
-    if (url.indexOf('formspree.io') !== -1) return 'formspree';
-    if (url.indexOf('script.google.com') !== -1) return 'google_sheets';
-    return 'generic';
-  }
+  function sendWeb3FormsSubmission(formDataPayload) {
+    var web3Payload = {
+      access_key: WEB3FORMS_ACCESS_KEY,
+      subject: '[SEO to be CEO] Có đăng ký tư vấn mới từ web',
+      from_name: 'SEO to be CEO Website',
+      ten_du_an: formDataPayload.projectName,
+      nen_tang: formDataPayload.platform,
+      nhu_cau: formDataPayload.need,
+      goi_quan_tam: formDataPayload.packageName + ' (' + formDataPayload.packagePrice + ')',
+      lien_he: formDataPayload.contact,
+      ma_phieu: formDataPayload.refCode,
+      thoi_gian_gui: formDataPayload.submittedAt
+    };
 
-  function sendNotificationWebhook(payload) {
-    var url = (NOTIFICATION_CONFIG && NOTIFICATION_CONFIG.endpointUrl ? NOTIFICATION_CONFIG.endpointUrl : '').trim();
-    if (!url) {
-      return Promise.resolve({
-        sentExternal: false,
-        mode: 'local_only',
-        message: 'Đã ghi nhận thông tin dự án và lưu dự phòng cục bộ trên trình duyệt.'
-      });
-    }
-
-    var provider = detectProvider(url);
-    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timeoutId = controller
-      ? setTimeout(function () {
-          controller.abort();
-        }, NOTIFICATION_CONFIG.timeoutMs || 8000)
-      : null;
-
-    var fetchOptions;
-    if (provider === 'google_sheets') {
-      // Google Apps Script Web App nhận text/plain ổn định hơn để tránh lỗi CORS preflight
-      fetchOptions = {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload),
-        signal: controller ? controller.signal : undefined
-      };
-    } else {
-      fetchOptions = {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json'
-        },
-        body: JSON.stringify(payload),
-        signal: controller ? controller.signal : undefined
-      };
-    }
-
-    return fetch(url, fetchOptions)
+    return fetch(WEB3FORMS_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify(web3Payload)
+    })
       .then(function (res) {
-        if (timeoutId) clearTimeout(timeoutId);
-        if (!res.ok) {
-          throw new Error('HTTP ' + res.status);
-        }
-        return {
-          sentExternal: true,
-          mode: provider,
-          message: 'Đã gửi thông báo đăng ký trực tiếp tới hệ thống quản trị & lưu dự phòng an toàn.'
-        };
-      })
-      .catch(function () {
-        if (timeoutId) clearTimeout(timeoutId);
-        if (provider === 'google_sheets') {
-          return fetch(url, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          })
-            .then(function () {
-              return {
-                sentExternal: true,
-                mode: 'google_sheets_nocors',
-                message: 'Đã gửi thông báo đăng ký sang Google Sheets & lưu dự phòng cục bộ.'
-              };
-            })
-            .catch(function () {
-              return {
-                sentExternal: false,
-                mode: 'backup_fallback',
-                message:
-                  'Đã lưu dự phòng thông tin đăng ký trên trình duyệt. (Chưa kết nối được tới webhook ngoài).'
-              };
-            });
-        }
-        return {
-          sentExternal: false,
-          mode: 'backup_fallback',
-          message:
-            'Đã lưu dự phòng thông tin đăng ký trên trình duyệt. (Chưa kết nối được tới webhook ngoài hoặc bị chặn CORS).'
-        };
+        return res.json().then(function (result) {
+          if (!res.ok || !result || result.success !== true) {
+            throw new Error((result && result.message) || 'Gửi biểu mẫu không thành công');
+          }
+          return result;
+        });
       });
   }
 
@@ -1135,6 +1361,7 @@ var NOTIFICATION_CONFIG = {
     var packageSelect = document.getElementById('package-select');
     var contactInput = document.getElementById('contact-input');
     var submitBtn = document.getElementById('btn-submit-registration');
+    var formErrorEl = document.getElementById('form-submit-error');
     var confirmCard = document.getElementById('registration-confirmation');
     var deliveryStatusEl = document.getElementById('confirm-delivery-status');
     var confirmGrid = document.getElementById('confirm-summary-grid');
@@ -1162,6 +1389,7 @@ var NOTIFICATION_CONFIG = {
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (formErrorEl) formErrorEl.textContent = '';
 
       var projectName = projectInput.value.trim();
       if (projectName.length < 2) {
@@ -1181,7 +1409,7 @@ var NOTIFICATION_CONFIG = {
 
       var payload = {
         refCode: refCode,
-        submittedAt: new Date().toISOString(),
+        submittedAt: new Date().toLocaleString('vi-VN'),
         projectName: projectName,
         platform: selectedPlatform,
         packageId: selectedPkg.id,
@@ -1198,45 +1426,61 @@ var NOTIFICATION_CONFIG = {
         submitBtn.textContent = 'Đang gửi đăng ký...';
       }
 
-      // Luôn lưu dự phòng vào localStorage & cập nhật bộ đếm phễu ngầm
-      FUNNEL.trackRegistration(
-        'Đăng ký: ' + selectedPkg.code + ' • ' + selectedPlatform + ' (' + projectName + ')',
-        payload
-      );
+      sendWeb3FormsSubmission(payload)
+        .then(function () {
+          // Lưu dự phòng vào localStorage & ghi nhận sự kiện phễu khi gửi thành công
+          FUNNEL.trackRegistration(
+            'Đăng ký: ' + selectedPkg.code + ' • ' + selectedPlatform + ' (' + projectName + ')',
+            payload
+          );
 
-      sendNotificationWebhook(payload).then(function (deliveryResult) {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = originalBtnText;
-        }
+          if (deliveryStatusEl) {
+            deliveryStatusEl.textContent =
+              'Đăng ký thành công! Thông tin đã được gửi tới đội ngũ SEO to be CEO.';
+          }
 
-        if (deliveryStatusEl) {
-          deliveryStatusEl.textContent = deliveryResult.message;
-        }
+          confirmGrid.innerHTML =
+            '<div class="confirm-row"><span>Mã phiếu đăng ký</span><strong>' +
+            escapeHtml(refCode) +
+            '</strong></div>' +
+            '<div class="confirm-row"><span>Tên dự án / ý tưởng</span><strong>' +
+            escapeHtml(projectName) +
+            '</strong></div>' +
+            '<div class="confirm-row"><span>Nền tảng ưu tiên</span><strong>' +
+            escapeHtml(selectedPlatform) +
+            '</strong></div>' +
+            '<div class="confirm-row"><span>Gói quan tâm</span><strong>' +
+            escapeHtml(selectedPkg.name + ' (' + priceDisplay + ')') +
+            '</strong></div>' +
+            '<div class="confirm-row"><span>Nhu cầu</span><strong>' +
+            escapeHtml(selectedNeed) +
+            '</strong></div>' +
+            '<div class="confirm-row"><span>Liên hệ (bảo mật)</span><strong>' +
+            escapeHtml(contactVal) +
+            '</strong></div>';
 
-        confirmGrid.innerHTML =
-          '<div class="confirm-row"><span>Mã phiếu đăng ký</span><strong>' +
-          escapeHtml(refCode) +
-          '</strong></div>' +
-          '<div class="confirm-row"><span>Tên dự án / ý tưởng</span><strong>' +
-          escapeHtml(projectName) +
-          '</strong></div>' +
-          '<div class="confirm-row"><span>Nền tảng ưu tiên</span><strong>' +
-          escapeHtml(selectedPlatform) +
-          '</strong></div>' +
-          '<div class="confirm-row"><span>Gói quan tâm</span><strong>' +
-          escapeHtml(selectedPkg.name + ' (' + priceDisplay + ')') +
-          '</strong></div>' +
-          '<div class="confirm-row"><span>Nhu cầu</span><strong>' +
-          escapeHtml(selectedNeed) +
-          '</strong></div>' +
-          '<div class="confirm-row"><span>Liên hệ (bảo mật)</span><strong>' +
-          escapeHtml(contactVal) +
-          '</strong></div>';
+          form.reset();
+          populateRegistrationFormSelects();
+          syncPricingSelectionVisual(null);
+          var contextBanner = document.getElementById('form-context-banner');
+          if (contextBanner) contextBanner.hidden = true;
+          state.directFormTracked = false;
 
-        form.hidden = true;
-        confirmCard.hidden = false;
-      });
+          form.hidden = true;
+          confirmCard.hidden = false;
+        })
+        .catch(function () {
+          if (formErrorEl) {
+            formErrorEl.textContent =
+              'Không thể gửi đăng ký lúc này do lỗi kết nối hoặc máy chủ. Vui lòng kiểm tra mạng và thử lại.';
+          }
+        })
+        .finally(function () {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalBtnText;
+          }
+        });
     });
 
     if (btnNewReg) {
@@ -1464,9 +1708,8 @@ var NOTIFICATION_CONFIG = {
         e.preventDefault();
         var entered = pinInput ? pinInput.value.trim() : '';
         if (entered === ADMIN_CONFIG.pinCode) {
-          state.isAdminUnlocked = true;
           closeAdminPinModal();
-          openFunnelModal();
+          unlockAdminMode(true);
         } else if (pinError) {
           pinError.textContent = 'Mã PIN quản trị chưa đúng.';
           if (pinInput) pinInput.focus();
@@ -1491,6 +1734,20 @@ var NOTIFICATION_CONFIG = {
       funnelReset.addEventListener('click', function () {
         FUNNEL.reset();
         renderFunnelModalContent();
+      });
+    }
+
+    var adminQuickFillBtn = document.getElementById('admin-quick-fill-btn');
+    var funnelQuickFillBtn = document.getElementById('funnel-quick-fill-btn');
+    if (adminQuickFillBtn) {
+      adminQuickFillBtn.addEventListener('click', function () {
+        fillQuickTestFormData(false);
+      });
+    }
+    if (funnelQuickFillBtn) {
+      funnelQuickFillBtn.addEventListener('click', function () {
+        closeFunnelModal();
+        fillQuickTestFormData(true);
       });
     }
 

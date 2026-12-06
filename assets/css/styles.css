@@ -945,6 +945,22 @@ select:focus-visible {
   border-color: rgba(13, 148, 136, 0.45);
 }
 
+.article-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-light);
+}
+
+.article-thumb svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .marquee-helper {
   margin: 6px 0 0;
   text-align: center;
@@ -1334,6 +1350,22 @@ select:focus-visible {
   background-color: #ffffff;
 }
 
+.case-banner {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  border: 1px solid var(--border-subtle);
+  background-color: #ffffff;
+}
+
+.case-banner svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .case-card-top {
   display: flex;
   align-items: center;
@@ -1521,6 +1553,27 @@ select:focus-visible {
 .pricing-card.is-selected .pkg-selected-pill {
   opacity: 1;
   transform: scale(1);
+}
+
+.pkg-icon-badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-light);
+  color: var(--navy-900);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 14px;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.pricing-card.is-selected .pkg-icon-badge {
+  background: linear-gradient(135deg, var(--navy-900), var(--teal-600));
+  color: #ffffff;
+  border-color: transparent;
+  transform: scale(1.05);
 }
 
 .pkg-name {
@@ -1744,6 +1797,31 @@ select:focus-visible {
   font-size: 0.86rem;
   font-weight: 600;
   margin-bottom: 18px;
+}
+
+.admin-quick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background-color: #fef3c7;
+  border: 1px dashed #d97706;
+  color: #92400e;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+
+.admin-quick-bar[hidden] {
+  display: none;
+}
+
+.form-submit-error {
+  margin: 0 0 12px;
+  min-height: 0;
+  font-weight: 600;
 }
 
 .form-group {
