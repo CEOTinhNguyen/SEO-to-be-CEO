@@ -243,14 +243,14 @@ select:focus-visible {
 .nav-list {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 15px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .nav-list a {
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 600;
   color: var(--text-secondary);
   transition: color 0.15s ease;
@@ -1245,6 +1245,207 @@ select:focus-visible {
 }
 
 /* =========================================================
+   Case Study 8 Ngành Hot (Horizontal Carousel + Arrows)
+   ========================================================= */
+.section-case-study {
+  background-color: #ffffff;
+}
+
+.carousel-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.carousel-arrow-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+  background-color: #ffffff;
+  color: var(--navy-900);
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: all 0.18s ease;
+}
+
+.carousel-arrow-btn:hover:not(:disabled) {
+  background-color: var(--navy-900);
+  border-color: var(--navy-900);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.carousel-arrow-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.case-carousel-shell {
+  position: relative;
+}
+
+.case-carousel-viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 6px 2px 16px;
+}
+
+.case-carousel-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.case-carousel-track {
+  display: flex;
+  gap: 20px;
+  width: max-content;
+}
+
+.case-card {
+  flex: 0 0 368px;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--bg-light);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.case-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(13, 148, 136, 0.45);
+  background-color: #ffffff;
+}
+
+.case-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.case-industry-badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--navy-900);
+  color: #5eead4;
+}
+
+.case-sim-label {
+  display: inline-block;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--teal-600);
+  background-color: var(--teal-50);
+  border: 1px solid rgba(13, 148, 136, 0.2);
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 10px;
+}
+
+.case-card h3 {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  line-height: 1.38;
+  color: var(--navy-900);
+}
+
+.case-pillars {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.case-pillar {
+  background-color: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.case-pillar strong {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--navy-900);
+  margin-bottom: 3px;
+}
+
+.case-pillar p {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.case-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.case-platforms-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.case-modal-pillars {
+  display: grid;
+  gap: 14px;
+}
+
+.case-modal-box {
+  background-color: var(--bg-light);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+
+.case-modal-box.accent {
+  background-color: var(--teal-50);
+  border-color: rgba(13, 148, 136, 0.3);
+}
+
+.case-modal-box h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--navy-900);
+}
+
+.case-modal-box p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+}
+
+/* =========================================================
    Pricing & Transparency Commitment
    ========================================================= */
 .pricing-grid {
@@ -2076,6 +2277,10 @@ select:focus-visible {
 
   .article-card {
     flex: 0 0 295px;
+  }
+
+  .case-card {
+    flex: 0 0 305px;
   }
 
   .two-layers-box {

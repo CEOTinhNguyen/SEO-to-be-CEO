@@ -51,6 +51,7 @@
           <li><a href="#giai-phap">Giải pháp</a></li>
           <li><a href="#kien-thuc">Kiến thức SEO</a></li>
           <li><a href="#mau-chan-doan">Mẫu chẩn đoán</a></li>
+          <li><a href="#case-study">Case Study</a></li>
           <li><a href="#bang-gia">Bảng giá</a></li>
           <li><a href="#quy-trinh">Quy trình</a></li>
           <li><a href="#dang-ky">Đăng ký</a></li>
@@ -89,6 +90,7 @@
           <li><a href="#giai-phap" class="mobile-nav-link">Giải pháp</a></li>
           <li><a href="#kien-thuc" class="mobile-nav-link">Kiến thức SEO</a></li>
           <li><a href="#mau-chan-doan" class="mobile-nav-link">Mẫu chẩn đoán</a></li>
+          <li><a href="#case-study" class="mobile-nav-link">Case Study</a></li>
           <li><a href="#bang-gia" class="mobile-nav-link">Bảng giá</a></li>
           <li><a href="#quy-trinh" class="mobile-nav-link">Quy trình</a></li>
           <li><a href="#dang-ky" class="mobile-nav-link">Đăng ký</a></li>
@@ -339,6 +341,52 @@
       </div>
     </section>
 
+    <!-- Khu vực Case Study 8 ngành hot (Khác hoàn toàn Mẫu Chẩn Đoán) -->
+    <section class="section section-case-study" id="case-study">
+      <div class="container">
+        <div class="section-header-row">
+          <div style="max-width: 720px;">
+            <span class="section-kicker">Phân tích đặc thù 8 ngành hot hiện nay</span>
+            <h2 class="section-title">Case Study Theo Ngành Nghề Khởi Nghiệp</h2>
+            <p class="section-subtitle">
+              Khác với phần sửa câu chữ ở Mẫu chẩn đoán, các Case Study dưới đây phân tích <strong>hành vi tìm kiếm</strong>, <strong>điểm nghẽn chung của ngành</strong> và <strong>chiến lược tiếp cận SEO phù hợp</strong> cho 8 lĩnh vực đang được giới trẻ quan tâm mạnh.
+            </p>
+          </div>
+          <div class="carousel-controls" aria-label="Điều hướng dải thẻ Case Study">
+            <button
+              type="button"
+              class="carousel-arrow-btn"
+              id="case-prev-btn"
+              aria-label="Cuộn sang trái xem Case Study trước"
+              title="Trượt sang trái"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              class="carousel-arrow-btn"
+              id="case-next-btn"
+              aria-label="Cuộn sang phải xem Case Study tiếp theo"
+              title="Trượt sang phải"
+            >
+              →
+            </button>
+          </div>
+        </div>
+
+        <div class="case-carousel-shell">
+          <div class="case-carousel-viewport" id="case-study-viewport" tabindex="0" aria-label="Danh sách 8 Case Study theo ngành">
+            <div class="case-carousel-track" id="case-study-track">
+              <!-- Rendered by app.js from central data -->
+            </div>
+          </div>
+          <p class="marquee-helper">
+            <span>← → Bấm mũi tên Trái / Phải hoặc vuốt ngang để xem đủ 8 ngành • Bấm vào từng thẻ để đọc phân tích đầy đủ</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- Bảng giá 3 gói & Minh bạch phạm vi -->
     <section class="section" id="bang-gia">
       <div class="container">
@@ -526,6 +574,7 @@
           <li><a href="#dinh-huong">SEO &amp; Định hướng</a></li>
           <li><a href="#kien-thuc">Kiến thức SEO</a></li>
           <li><a href="#mau-chan-doan">Mẫu chẩn đoán</a></li>
+          <li><a href="#case-study">Case Study 8 ngành</a></li>
           <li><a href="#bang-gia">Bảng giá 3 gói</a></li>
           <li><a href="#quy-trinh">Quy trình 4 bước</a></li>
         </ul>
@@ -552,6 +601,25 @@
       <span>Tư vấn định hướng &amp; hỗ trợ tối ưu Web &amp; Social SEO minh bạch phạm vi</span>
     </div>
   </footer>
+
+  <!-- Modal Đọc Chi Tiết Case Study Ngành Nghề -->
+  <div class="modal-backdrop" id="case-study-modal" hidden role="dialog" aria-modal="true" aria-labelledby="case-modal-title">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div class="modal-meta-row" id="case-modal-meta"></div>
+        <button type="button" class="modal-close" id="case-modal-close" aria-label="Đóng Case Study">✕</button>
+      </div>
+      <div class="modal-body" id="case-modal-body">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="case-modal-close-btn">Đóng lại</button>
+        <button type="button" class="btn btn-primary" id="case-modal-apply-btn">
+          Áp dụng hướng tiếp cận này → Đăng ký
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Đọc Bài Viết Kiến Thức SEO -->
   <div class="modal-backdrop" id="article-modal" hidden role="dialog" aria-modal="true" aria-labelledby="article-modal-title">

@@ -53,6 +53,7 @@ var NOTIFICATION_CONFIG = {
     activeFilter: 'Tất cả',
     activeSampleId: DATA.diagnosticSamples[0].id,
     activeArticleId: null,
+    activeCaseStudyId: null,
     selectedPackageId: null, // Không khóa cứng gói nào mặc định
     directFormTracked: false,
     isAdminUnlocked: false
@@ -65,8 +66,9 @@ var NOTIFICATION_CONFIG = {
     didDrag: false,
     startX: 0,
     startScrollLeft: 0,
+    floatScrollLeft: 0,
     resumeTimer: null,
-    speedPxPerFrame: 0.65
+    speedPxPerFrame: 0.7
   };
 
   function escapeHtml(str) {
@@ -165,6 +167,7 @@ var NOTIFICATION_CONFIG = {
 
     track.innerHTML = loopItems.map(buildArticleCardHtml).join('');
     track.setAttribute('data-loop-factor', filtered.length <= 3 ? '3' : '2');
+    marqueeState.floatScrollLeft = 0;
     viewport.scrollLeft = 0;
   }
 
@@ -181,10 +184,11 @@ var NOTIFICATION_CONFIG = {
         var factor = Number(track.getAttribute('data-loop-factor')) || 2;
         var singleSetWidth = track.scrollWidth / factor;
         if (singleSetWidth > 0) {
-          viewport.scrollLeft += marqueeState.speedPxPerFrame;
-          if (viewport.scrollLeft >= singleSetWidth) {
-            viewport.scrollLeft -= singleSetWidth;
+          marqueeState.floatScrollLeft += marqueeState.speedPxPerFrame;
+          if (marqueeState.floatScrollLeft >= singleSetWidth) {
+            marqueeState.floatScrollLeft -= singleSetWidth;
           }
+          viewport.scrollLeft = marqueeState.floatScrollLeft;
         }
       }
       marqueeState.rafId = global.requestAnimationFrame(step);
@@ -193,6 +197,7 @@ var NOTIFICATION_CONFIG = {
     if (marqueeState.rafId) {
       global.cancelAnimationFrame(marqueeState.rafId);
     }
+    marqueeState.floatScrollLeft = viewport.scrollLeft || 0;
     marqueeState.rafId = global.requestAnimationFrame(step);
 
     // Tạm dừng khi di chuột vào (hover)
@@ -201,6 +206,7 @@ var NOTIFICATION_CONFIG = {
     });
     viewport.addEventListener('mouseleave', function () {
       marqueeState.isDragging = false;
+      marqueeState.floatScrollLeft = viewport.scrollLeft;
       marqueeState.isPaused = false;
     });
 
@@ -218,6 +224,7 @@ var NOTIFICATION_CONFIG = {
       function () {
         if (marqueeState.resumeTimer) clearTimeout(marqueeState.resumeTimer);
         marqueeState.resumeTimer = setTimeout(function () {
+          marqueeState.floatScrollLeft = viewport.scrollLeft;
           marqueeState.isPaused = false;
         }, 1200);
       },
@@ -228,6 +235,7 @@ var NOTIFICATION_CONFIG = {
       marqueeState.isPaused = true;
     });
     viewport.addEventListener('focusout', function () {
+      marqueeState.floatScrollLeft = viewport.scrollLeft;
       marqueeState.isPaused = false;
     });
 
@@ -247,11 +255,13 @@ var NOTIFICATION_CONFIG = {
         marqueeState.didDrag = true;
       }
       viewport.scrollLeft = marqueeState.startScrollLeft - dx;
+      marqueeState.floatScrollLeft = viewport.scrollLeft;
     });
 
     global.addEventListener('mouseup', function () {
       if (!marqueeState.isDragging) return;
       marqueeState.isDragging = false;
+      marqueeState.floatScrollLeft = viewport.scrollLeft;
       setTimeout(function () {
         marqueeState.didDrag = false;
       }, 60);
@@ -388,6 +398,159 @@ var NOTIFICATION_CONFIG = {
       '</div>';
   }
 
+  function renderCaseStudies() {
+    var track = document.getElementById('case-study-track');
+    if (!track || !DATA.caseStudies) return;
+
+    track.innerHTML = DATA.caseStudies
+      .map(function (cs) {
+        return (
+          '<article class="case-card js-open-case-study" data-case-id="' +
+          escapeHtml(cs.id) +
+          '" tabindex="0" role="button" aria-label="Xem Case Study ngành: ' +
+          escapeHtml(cs.industryName) +
+          '">' +
+          '<div>' +
+          '<div class="case-card-top">' +
+          '<span class="case-industry-badge">Ngành ' +
+          escapeHtml(cs.industryNumber) +
+          ' • ' +
+          escapeHtml(cs.industryName) +
+          '</span>' +
+          '</div>' +
+          '<span class="case-sim-label">' +
+          escapeHtml(cs.simulationLabel) +
+          '</span>' +
+          '<h3>' +
+          escapeHtml(cs.title) +
+          '</h3>' +
+          '<div class="case-pillars">' +
+          '<div class="case-pillar">' +
+          '<strong>1. Hành vi tìm kiếm đặc thù</strong>' +
+          '<p>' +
+          escapeHtml(cs.searchBehavior.summary) +
+          '</p>' +
+          '</div>' +
+          '<div class="case-pillar">' +
+          '<strong>2. Điểm nghẽn chung của ngành</strong>' +
+          '<p>' +
+          escapeHtml(cs.industryBottleneck.summary) +
+          '</p>' +
+          '</div>' +
+          '<div class="case-pillar">' +
+          '<strong>3. Hướng tiếp cận SEO &amp; bài học</strong>' +
+          '<p>' +
+          escapeHtml(cs.seoApproach.summary) +
+          '</p>' +
+          '</div>' +
+          '</div>' +
+          '</div>' +
+          '<div class="case-card-footer">' +
+          '<span class="case-platforms-text">' +
+          escapeHtml(cs.platforms.join(' • ')) +
+          '</span>' +
+          '<span class="btn-read-article">Xem phân tích →</span>' +
+          '</div>' +
+          '</article>'
+        );
+      })
+      .join('');
+  }
+
+  function bindCaseStudyCarousel() {
+    var viewport = document.getElementById('case-study-viewport');
+    var prevBtn = document.getElementById('case-prev-btn');
+    var nextBtn = document.getElementById('case-next-btn');
+    if (!viewport || !prevBtn || !nextBtn) return;
+
+    function getStepWidth() {
+      var firstCard = viewport.querySelector('.case-card');
+      return firstCard ? firstCard.offsetWidth + 20 : 388;
+    }
+
+    function updateArrowButtons() {
+      var maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+      prevBtn.disabled = viewport.scrollLeft <= 4;
+      nextBtn.disabled = viewport.scrollLeft >= maxScroll - 4;
+    }
+
+    prevBtn.addEventListener('click', function () {
+      viewport.scrollBy({ left: -getStepWidth(), behavior: 'smooth' });
+    });
+
+    nextBtn.addEventListener('click', function () {
+      viewport.scrollBy({ left: getStepWidth(), behavior: 'smooth' });
+    });
+
+    viewport.addEventListener('scroll', updateArrowButtons, { passive: true });
+    global.addEventListener('resize', updateArrowButtons);
+    setTimeout(updateArrowButtons, 80);
+  }
+
+  function openCaseStudyModal(caseId) {
+    var cs = DATA.getCaseStudyById(caseId);
+    if (!cs) return;
+
+    state.activeCaseStudyId = cs.id;
+
+    var modal = document.getElementById('case-study-modal');
+    var metaEl = document.getElementById('case-modal-meta');
+    var bodyEl = document.getElementById('case-modal-body');
+    if (!modal || !metaEl || !bodyEl) return;
+
+    metaEl.innerHTML =
+      '<span class="case-industry-badge">Ngành ' +
+      escapeHtml(cs.industryNumber) +
+      ' • ' +
+      escapeHtml(cs.industryName) +
+      '</span>' +
+      '<span class="case-sim-label" style="margin-bottom:0;">' +
+      escapeHtml(cs.simulationLabel) +
+      '</span>';
+
+    bodyEl.innerHTML =
+      '<h2 class="article-modal-title" id="case-modal-title">' +
+      escapeHtml(cs.title) +
+      '</h2>' +
+      '<p class="read-time" style="margin:-8px 0 18px;">Nền tảng trọng tâm: <strong>' +
+      escapeHtml(cs.platforms.join(' • ')) +
+      '</strong></p>' +
+      '<div class="case-modal-pillars">' +
+      '<section class="case-modal-box">' +
+      '<h4>1. Hành vi tìm kiếm đặc thù của ngành</h4>' +
+      '<p>' +
+      escapeHtml(cs.searchBehavior.detail) +
+      '</p>' +
+      '</section>' +
+      '<section class="case-modal-box">' +
+      '<h4>2. Điểm nghẽn chung của ngành</h4>' +
+      '<p>' +
+      escapeHtml(cs.industryBottleneck.detail) +
+      '</p>' +
+      '</section>' +
+      '<section class="case-modal-box accent">' +
+      '<h4>3. Hướng tiếp cận SEO &amp; Bài học cốt lõi</h4>' +
+      '<p>' +
+      escapeHtml(cs.seoApproach.detail) +
+      '</p>' +
+      '</section>' +
+      '</div>';
+
+    modal.hidden = false;
+    marqueeState.isPaused = true;
+    document.body.style.overflow = 'hidden';
+
+    FUNNEL.trackContentRead('Xem Case Study: ' + cs.industryName);
+  }
+
+  function closeCaseStudyModal() {
+    var modal = document.getElementById('case-study-modal');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    marqueeState.isPaused = false;
+    document.body.style.overflow = '';
+  }
+
   function renderPricing() {
     var grid = document.getElementById('pricing-grid');
     if (!grid) return;
@@ -406,8 +569,6 @@ var NOTIFICATION_CONFIG = {
           (isSelected ? 'is-selected' : '') +
           '" data-package-id="' +
           escapeHtml(pkg.id) +
-          '" tabindex="0" role="button" aria-pressed="' +
-          (isSelected ? 'true' : 'false') +
           '">' +
           '<span class="pkg-selected-pill">✓ Đang chọn</span>' +
           '<span class="pkg-badge">' +
@@ -452,7 +613,6 @@ var NOTIFICATION_CONFIG = {
       var cardPkgId = card.getAttribute('data-package-id');
       var isSelected = cardPkgId === state.selectedPackageId;
       card.classList.toggle('is-selected', isSelected);
-      card.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
 
       var btn = card.querySelector('.js-select-package');
       if (btn) {
@@ -854,7 +1014,10 @@ var NOTIFICATION_CONFIG = {
   function checkAdminAccessOnLoad() {
     try {
       var params = new URLSearchParams(global.location.search);
-      if (params.get(ADMIN_CONFIG.urlParam) === ADMIN_CONFIG.urlSecret) {
+      var hashMatches =
+        global.location.hash &&
+        global.location.hash.indexOf(ADMIN_CONFIG.urlParam + '=' + ADMIN_CONFIG.urlSecret) !== -1;
+      if (params.get(ADMIN_CONFIG.urlParam) === ADMIN_CONFIG.urlSecret || hashMatches) {
         state.isAdminUnlocked = true;
         setTimeout(openFunnelModal, 250);
       }
@@ -928,6 +1091,29 @@ var NOTIFICATION_CONFIG = {
       })
       .catch(function () {
         if (timeoutId) clearTimeout(timeoutId);
+        if (provider === 'google_sheets') {
+          return fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          })
+            .then(function () {
+              return {
+                sentExternal: true,
+                mode: 'google_sheets_nocors',
+                message: 'Đã gửi thông báo đăng ký sang Google Sheets & lưu dự phòng cục bộ.'
+              };
+            })
+            .catch(function () {
+              return {
+                sentExternal: false,
+                mode: 'backup_fallback',
+                message:
+                  'Đã lưu dự phòng thông tin đăng ký trên trình duyệt. (Chưa kết nối được tới webhook ngoài).'
+              };
+            });
+        }
         return {
           sentExternal: false,
           mode: 'backup_fallback',
@@ -1174,25 +1360,60 @@ var NOTIFICATION_CONFIG = {
       if (articleCard) {
         if (marqueeState.didDrag) return;
         openArticleModal(articleCard.getAttribute('data-article-id'));
+        return;
+      }
+
+      var caseCard = e.target.closest('.js-open-case-study');
+      if (caseCard) {
+        openCaseStudyModal(caseCard.getAttribute('data-case-id'));
       }
     });
 
-    // Hỗ trợ Enter/Space trên thẻ bảng giá & thẻ bài viết cho accessibility
+    // Hỗ trợ Enter/Space trên thẻ bài viết & thẻ Case Study cho accessibility
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ') {
-        var focusedPricing = document.activeElement && document.activeElement.closest('#pricing-grid .pricing-card');
-        if (focusedPricing && e.target === focusedPricing) {
-          e.preventDefault();
-          focusedPricing.click();
-          return;
-        }
         var focusedArticle = document.activeElement && document.activeElement.closest('.js-open-article');
         if (focusedArticle && e.target === focusedArticle) {
           e.preventDefault();
           openArticleModal(focusedArticle.getAttribute('data-article-id'));
+          return;
+        }
+        var focusedCase = document.activeElement && document.activeElement.closest('.js-open-case-study');
+        if (focusedCase && e.target === focusedCase) {
+          e.preventDefault();
+          openCaseStudyModal(focusedCase.getAttribute('data-case-id'));
         }
       }
     });
+
+    // Case Study Modal controls
+    var caseClose = document.getElementById('case-modal-close');
+    var caseCloseBtn = document.getElementById('case-modal-close-btn');
+    var caseApplyBtn = document.getElementById('case-modal-apply-btn');
+    var caseModal = document.getElementById('case-study-modal');
+
+    if (caseClose) caseClose.addEventListener('click', closeCaseStudyModal);
+    if (caseCloseBtn) caseCloseBtn.addEventListener('click', closeCaseStudyModal);
+    if (caseModal) {
+      caseModal.addEventListener('click', function (e) {
+        if (e.target === caseModal) closeCaseStudyModal();
+      });
+    }
+    if (caseApplyBtn) {
+      caseApplyBtn.addEventListener('click', function () {
+        var cs = DATA.getCaseStudyById(state.activeCaseStudyId);
+        closeCaseStudyModal();
+        navigateToFormWithSelection({
+          platform: cs ? cs.recommendedPlatform : 'TikTok',
+          packageId: state.selectedPackageId || 'pkg-0',
+          need: 'Cả hai',
+          contextMessage: cs
+            ? 'Áp dụng hướng tiếp cận Case Study: "' + cs.industryName + '"'
+            : 'Áp dụng từ Case Study ngành nghề',
+          funnelLabel: 'Áp dụng từ Case Study -> Mở form'
+        });
+      });
+    }
 
     // Article Modal controls
     var artClose = document.getElementById('article-modal-close');
@@ -1280,10 +1501,13 @@ var NOTIFICATION_CONFIG = {
       }
     });
 
-    // Phím tắt ẩn Ctrl + Shift + A cho Quản trị viên & Escape để đóng Modal
+    // Phím tắt ẩn Ctrl + Shift + A hoặc Alt + Shift + A cho Quản trị viên & Escape để đóng Modal
     document.addEventListener('keydown', function (e) {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key && e.key.toLowerCase() === 'a') {
+      var isKeyA = e.code === 'KeyA' || (e.key && e.key.toLowerCase() === 'a');
+      var isAdminCombo = ((e.ctrlKey || e.metaKey) && e.shiftKey && isKeyA) || (e.altKey && e.shiftKey && isKeyA);
+      if (isAdminCombo) {
         e.preventDefault();
+        e.stopPropagation();
         if (state.isAdminUnlocked) {
           openFunnelModal();
         } else {
@@ -1294,10 +1518,33 @@ var NOTIFICATION_CONFIG = {
 
       if (e.key === 'Escape') {
         closeArticleModal();
+        closeCaseStudyModal();
         closeFunnelModal();
         closeAdminPinModal();
       }
     });
+
+    // Kênh mở Admin dự phòng ẩn (nhấn 5 lần liên tiếp vào dòng bản quyền ở Footer)
+    var footerCopyright = document.querySelector('.footer-bottom span:first-child');
+    if (footerCopyright) {
+      var secretClicks = 0;
+      var secretTimer = null;
+      footerCopyright.addEventListener('click', function () {
+        secretClicks += 1;
+        if (secretTimer) clearTimeout(secretTimer);
+        secretTimer = setTimeout(function () {
+          secretClicks = 0;
+        }, 1800);
+        if (secretClicks >= 5) {
+          secretClicks = 0;
+          if (state.isAdminUnlocked) {
+            openFunnelModal();
+          } else {
+            openAdminPinModal();
+          }
+        }
+      });
+    }
   }
 
   /* =========================================================
@@ -1309,6 +1556,8 @@ var NOTIFICATION_CONFIG = {
     startArticlesMarqueeLoop();
     renderDiagnosticTabs();
     renderDiagnosticPanel();
+    renderCaseStudies();
+    bindCaseStudyCarousel();
     renderPricing();
     renderCommitments();
     renderProcess();

@@ -862,6 +862,225 @@
     ]
   };
 
+  var CASE_STUDIES = [
+    {
+      id: 'cs-ai-tools',
+      industryNumber: '01',
+      industryName: 'Ứng dụng AI & Công cụ số',
+      simulationLabel: 'Tình huống mẫu theo ngành (Mô phỏng kiểm chứng)',
+      title: 'Công cụ AI & Tiện ích số hỗ trợ học tập, làm việc, sáng tạo nội dung',
+      recommendedPlatform: 'Website',
+      platforms: ['Google Search', 'TikTok', 'YouTube'],
+      searchBehavior: {
+        summary:
+          'Sinh viên và người đi làm trẻ gõ thẳng vấn đề cần giải quyết tức thì ("AI tóm tắt file PDF tiếng Việt", "prompt viết báo cáo thực tập", "công cụ tạo slide tự động") trên Google và TikTok.',
+        detail:
+          'Người tìm kiếm trong ngành AI ít tìm theo tên ứng dụng mới lạ mà tìm theo "tác vụ + miễn phí/nhanh" (như: tóm tắt giáo trình, tách nền ảnh, chuyển giọng nói thành văn bản). Trên TikTok, họ chuộng video demo kết quả trong 15 giây đầu; trên Google, họ tìm trang dùng thử ngay hoặc bài so sánh các công cụ.'
+      },
+      industryBottleneck: {
+        summary:
+          'Các nhóm công nghệ thường nói quá sâu về thuật toán/tính năng kỹ thuật thay vì tác vụ đời thực, khiến người dùng phổ thông tìm kiếm không hiểu công cụ giúp gì cho mình.',
+        detail:
+          'Điểm nghẽn lớn nhất là dùng thuật ngữ chuyên môn ("LLM", "API", "tự động hóa quy trình") làm tiêu đề và mô tả. Ngoài ra, nhiều dự án chỉ khoe giao diện mà thiếu trang hướng dẫn theo từng tình huống cụ thể (dùng cho tiểu luận, dùng cho marketing, dùng cho thuyết trình).'
+      },
+      seoApproach: {
+        summary:
+          'Xây cụm từ khóa theo từng bài toán cụ thể ("cách dùng AI để + [tác vụ]") kết hợp trang dùng thử nhanh trên Web và video ngắn demo màn hình trên TikTok.',
+        detail:
+          'Chiến lược hiệu quả nhất là đánh từ khóa theo tình huống sử dụng (Use-case SEO): mỗi tính năng tách thành 1 bài/trang hướng dẫn ngắn có kèm mẫu câu lệnh (prompt) copy dùng ngay. Bài học cốt lõi: trong ngành công cụ số, người dùng tìm giải pháp cho đầu việc của họ chứ không tìm công nghệ của bạn.'
+      }
+    },
+    {
+      id: 'cs-ecommerce',
+      industryNumber: '02',
+      industryName: 'Thương mại điện tử & Đa kênh',
+      simulationLabel: 'Tình huống mẫu theo ngành (Mô phỏng kiểm chứng)',
+      title: 'Gian hàng Thương mại điện tử & Bán hàng đa kênh (Shopee, TikTok Shop, Social)',
+      recommendedPlatform: 'TikTok',
+      platforms: ['TikTok', 'Shopee Search', 'Facebook'],
+      searchBehavior: {
+        summary:
+          'Khách hàng tìm kiếm song song: xem video review/unbox thực tế trên TikTok rồi gõ lại đúng tên sản phẩm + "giá rẻ / review thật" trên thanh tìm kiếm Shopee hoặc Google.',
+        detail:
+          'Hành vi mua hàng đa kênh của người trẻ có tính kiểm chứng chéo rất cao. Họ thường bắt đầu từ nhu cầu trang bị ("đèn bàn học chống cận", "kệ đỡ laptop tản nhiệt cho sinh viên"), xem video ngắn so sánh độ bền/ánh sáng thực tế rồi mới bấm vào giỏ hàng hoặc tìm mã giảm giá.'
+      },
+      industryBottleneck: {
+        summary:
+          'Đặt tên sản phẩm nhồi nhét từ khóa máy móc hoặc copy mô tả từ nhà cung cấp khiến gian hàng bị đánh giá trùng lặp và không tạo được niềm tin khi khách kiểm tra chéo.',
+        detail:
+          'Nhiều nhóm bán đa kênh chỉ chạy theo flash sale hoặc gắn link giỏ hàng đại trà nhưng bỏ quên tối ưu tìm kiếm tự nhiên (tiêu đề video review, tên sản phẩm chuẩn thuộc tính: công dụng + chất liệu + đối tượng) nên hết khuyến mãi là đơn hàng sụt giảm ngay.'
+      },
+      seoApproach: {
+        summary:
+          'Đồng bộ bộ từ khóa thuộc tính giữa tiêu đề sản phẩm Shopee/TikTok Shop với nội dung video test sản phẩm thật trên Social.',
+        detail:
+          'Ưu tiên xây chuỗi nội dung "Test thực tế / So sánh 2 phân khúc giá" bám sát từ khóa thuộc tính sản phẩm. Bài học ngành: SEO thương mại điện tử hiện đại là tạo sự nhất quán từ thanh tìm kiếm Social đến trang sản phẩm để khách kiểm chứng là chốt đơn.'
+      }
+    },
+    {
+      id: 'cs-wellness',
+      industryNumber: '03',
+      industryName: 'Sức khỏe chủ động & Dinh dưỡng',
+      simulationLabel: 'Tình huống mẫu theo ngành (Mô phỏng kiểm chứng)',
+      title: 'Chăm sóc sức khỏe chủ động, dinh dưỡng lành mạnh & lối sống cân bằng',
+      recommendedPlatform: 'Instagram',
+      platforms: ['Google Search', 'TikTok', 'Instagram'],
+      searchBehavior: {
+        summary:
+          'Người trẻ tìm theo triệu chứng và mục tiêu hằng ngày ("bữa sáng healthy 5 phút cho sinh viên", "trà thảo mộc dễ ngủ", "granola ít đường giá tốt") trên TikTok, Instagram và Google.',
+        detail:
+          'Khách hàng ngành sức khỏe và dinh dưỡng không mua ngay ở lần chạm đầu tiên: họ tìm hiểu thành phần, lượng calo, cách chế biến nhanh trong phòng trọ/ký túc xá và xem phản hồi sử dụng thật từ 7–14 ngày trước khi đặt mua.'
+      },
+      industryBottleneck: {
+        summary:
+          'Nội dung quá giống quảng cáo thực phẩm chức năng hoặc hứa hẹn công dụng quá đà làm giảm độ tin cậy và dễ vi phạm chính sách nền tảng.',
+        detail:
+          'Sai lầm phổ biến là chỉ đăng ảnh sản phẩm kèm chữ "tốt cho sức khỏe", "giảm cân nhanh" — vừa bị người dùng cảnh giác, vừa trượt khỏi các truy vấn tìm kiếm thực tế về thói quen ăn uống cân bằng và bảng thành phần minh bạch.'
+      },
+      seoApproach: {
+        summary:
+          'Phát triển nội dung giáo dục nhẹ nhàng ("công thức bữa ăn", "cách đọc nhãn dinh dưỡng") kết hợp từ khóa minh bạch thành phần trên Instagram, TikTok và Blog.',
+        detail:
+          'Tập trung vào bộ từ khóa câu hỏi ("nên ăn gì buổi tối không nặng bụng", "cách pha trà giữ tỉnh táo ôn thi") và nêu rõ định lượng dinh dưỡng trung thực. Bài học ngành: trong lĩnh vực sức khỏe, sự minh bạch thành phần và tính ứng dụng hằng ngày chính là đòn bẩy SEO bền vững nhất.'
+      }
+    },
+    {
+      id: 'cs-pet-urban',
+      industryNumber: '04',
+      industryName: 'Thú cưng & Tiện ích đô thị',
+      simulationLabel: 'Tình huống mẫu theo ngành (Mô phỏng kiểm chứng)',
+      title: 'Dịch vụ chăm sóc thú cưng & tiện ích đời sống đô thị (spa, phụ kiện, tiện ích nhanh)',
+      recommendedPlatform: 'Facebook',
+      platforms: ['Google Maps', 'Facebook', 'TikTok'],
+      searchBehavior: {
+        summary:
+          'Khách hàng tìm kiếm cực kỳ gấp và gắn chặt với vị trí gần nơi ở ("spa tắm chó mèo quận Bình Thạnh", "giặt giày lấy liền gần đây", "cát vệ sinh mèo giao nhanh 1h").',
+        detail:
+          'Ngành thú cưng và tiện ích đô thị mang tính địa phương (hyper-local) và lặp lại cao. Người dùng trẻ thường tìm trên Google Maps, tìm trong hội nhóm cư dân/sinh viên trên Facebook, hoặc xem video quy trình vệ sinh sạch sẽ trên TikTok để yên tâm giao thú cưng hay đồ dùng cá nhân.'
+      },
+      industryBottleneck: {
+        summary:
+          'Bỏ trống thông tin khu vực phục vụ, giờ mở cửa và quy trình an toàn khiến khách ở ngay gần đó tìm không ra hoặc ngại đặt lịch.',
+        detail:
+          'Nhiều nhóm chỉ đăng ảnh dễ thương hoặc bảng giá chung chung mà không tối ưu từ khóa theo tên quận/phường, tuyến đường, chung cư, khu trọ và không thể hiện quy trình thực tế (khử khuẩn, không gian tách biệt).'
+      },
+      seoApproach: {
+        summary:
+          'Kết hợp Local SEO (tên quận/khu vực + dịch vụ) trên Google/Facebook với chuỗi video ngắn ghi lại quy trình làm việc minh bạch, tận tâm.',
+        detail:
+          'Gắn tên khu vực phục vụ vào tên trang, bài ghim, thẻ địa điểm và tiêu đề nội dung; đồng thời tạo cụm nội dung giải đáp nỗi lo của chủ nuôi/khách đô thị ("lần đầu đưa mèo đi spa cần chuẩn bị gì"). Bài học ngành: dịch vụ đô thị thắng nhờ tìm thấy đúng bán kính gần và sự an tâm qua hình ảnh thật.'
+      }
+    },
+    {
+      id: 'cs-skills-edu',
+      industryNumber: '05',
+      industryName: 'Giáo dục kỹ năng & Đào tạo ngắn',
+      simulationLabel: 'Tình huống mẫu theo ngành (Mô phỏng kiểm chứng)',
+      title: 'Giáo dục kỹ năng thực chiến, ngoại ngữ ứng dụng & workshop đào tạo ngắn hạn',
+      recommendedPlatform: 'Website',
+      platforms: ['Google Search', 'Facebook', 'TikTok'],
+      searchBehavior: {
+        summary:
+          'Sinh viên và người mới đi làm tìm kiếm theo đầu ra nghề nghiệp hoặc kỹ năng cụ thể ("học Excel làm báo cáo từ đầu", "workshop kỹ năng phỏng vấn tiếng Anh", "luyện phát âm giao tiếp 6 tuần").',
+        detail:
+          'Người tìm kiếm trong ngành đào tạo kỹ năng thường gõ câu hỏi về thời lượng, mức độ thực hành ("học xong làm được gì") và chi phí phù hợp sinh viên trên Google, đồng thời tìm các mẹo học 60 giây trên TikTok/Facebook để kiểm tra phong cách giảng dạy của người hướng dẫn.'
+      },
+      industryBottleneck: {
+        summary:
+          'Mô tả khóa học trừu tượng ("nâng tầm tư duy", "bứt phá bản thân") khiến người học tìm kỹ năng cụ thể không nhận ra khóa học giải quyết bài toán gì.',
+        detail:
+          'Rất nhiều dự án giáo dục sinh viên chỉ đăng poster tuyển sinh có chữ trên ảnh mà thiếu văn bản mô tả chi tiết giáo trình, sản phẩm đầu ra và bài chia sẻ kiến thức mẫu để người học trải nghiệm trước.'
+      },
+      seoApproach: {
+        summary:
+          'Triển khai Content SEO dạng "Học thử 1 kỹ năng nhỏ miễn phí" dẫn về trang đề cương rõ đầu ra trên Website hoặc bài viết chi tiết trên Facebook.',
+        detail:
+          'Chia bộ từ khóa theo từng kỹ năng thực chiến và cấp độ người học (mất gốc, chuẩn bị thực tập, nâng cao), gắn liên kết từ bài hướng dẫn mẹo nhanh sang trang lịch khai giảng/workshop. Bài học ngành: người học tìm người giải thích dễ hiểu trước khi tìm khóa học.'
+      }
+    },
+    {
+      id: 'cs-green-eco',
+      industryNumber: '06',
+      industryName: 'Kinh tế xanh & Tái chế bền vững',
+      simulationLabel: 'Tình huống mẫu theo ngành (Mô phỏng kiểm chứng)',
+      title: 'Kinh tế xanh, sản phẩm thân thiện môi trường & tái chế sáng tạo bền vững',
+      recommendedPlatform: 'Instagram',
+      platforms: ['Instagram', 'TikTok', 'Google Search'],
+      searchBehavior: {
+        summary:
+          'Người tiêu dùng trẻ tìm kiếm các giải pháp thay thế đồ nhựa dùng một lần và lối sống xanh thiết thực ("bình giữ nhiệt tái chế", "trạm refill nước giặt sinh học", "quà tặng doanh nghiệp thân thiện môi trường").',
+        detail:
+          'Nhóm khách hàng quan tâm kinh tế xanh thường tìm hiểu kỹ nguồn gốc vật liệu, vòng đời tái chế và tính thẩm mỹ/tiện dụng trong sinh hoạt hằng ngày qua Instagram, TikTok và các bài phân tích chuyên sâu trên Google.'
+      },
+      industryBottleneck: {
+        summary:
+          'Nói quá nhiều khẩu hiệu "bảo vệ trái đất" chung chung nhưng thiếu từ khóa mô tả công năng sản phẩm và quy trình tái chế minh bạch.',
+        detail:
+          'Nhiều dự án xanh của sinh viên rơi vào bẫy chỉ thu hút người thích thông điệp cộng đồng chứ không chạm tới người đang thực sự tìm mua một sản phẩm thay thế bền đẹp, giá hợp lý.'
+      },
+      seoApproach: {
+        summary:
+          'Gắn từ khóa công năng thực tế của sản phẩm đi kèm yếu tố xanh ("sổ tay giấy tái chế chống lem", "túi vải bạt tái chế đi làm") và kể chuyện minh bạch quy trình sản xuất.',
+        detail:
+          'Kết hợp SEO theo dòng sản phẩm thực dụng với chuỗi nội dung hậu trường "1 món đồ tái chế được tạo ra như thế nào". Bài học ngành: sản phẩm xanh chỉ tăng trưởng tự nhiên khi thắng ở nhu cầu sử dụng thật trước, rồi mới cộng điểm bằng giá trị bền vững.'
+      }
+    },
+    {
+      id: 'cs-creative-ugc',
+      industryNumber: '07',
+      industryName: 'Thiết kế & Sản xuất Short-form / UGC',
+      simulationLabel: 'Tình huống mẫu theo ngành (Mô phỏng kiểm chứng)',
+      title: 'Thiết kế đồ họa, sản xuất video ngắn (Short-form / UGC) & nhận diện thương hiệu',
+      recommendedPlatform: 'TikTok',
+      platforms: ['TikTok', 'Instagram', 'Website'],
+      searchBehavior: {
+        summary:
+          'Chủ shop trẻ và các local brand tìm kiếm dịch vụ qua từ khóa sản phẩm truyền thông ("quay video UGC cho mỹ phẩm", "thiết kế bao bì trà sữa", "dựng clip TikTok bán hàng trọn gói").',
+        detail:
+          'Khách hàng B2B nhỏ và các startup bạn bè không tìm "agency sáng tạo hàng đầu" mà tìm xem Portfolio mẫu theo đúng ngành của họ: bố cục thiết kế trước–sau, kịch bản quay dựng giữ chân người xem và mức giá theo gói quay.'
+      },
+      industryBottleneck: {
+        summary:
+          'Trang cá nhân hoặc Website chỉ đăng tác phẩm đẹp mà không đặt tên bài theo ngành hàng khách cần, khiến chủ shop tìm kiếm mẫu tham khảo không thấy.',
+        detail:
+          'Các nhóm sáng tạo sinh viên thường để caption ngắn gọn như "Project #04", "New Logo" thay vì ghi rõ bài toán thương hiệu đã giải quyết (VD: thiết kế nhận diện cho tiệm bánh thủ công).'
+      },
+      seoApproach: {
+        summary:
+          'Tối ưu Portfolio theo từ khóa ngành hàng khách mục tiêu ("thiết kế nhận diện cho [ngành]", "mẫu video UGC cho [sản phẩm]") trên TikTok, Instagram và Landing Page.',
+        detail:
+          'Mỗi sản phẩm đăng lên cần kèm mô tả ngắn: Bối cảnh dự án – Ý tưởng giải quyết – Kết quả trực quan, kết hợp từ khóa định dạng (Reels, TikTok Ads, Packaging). Bài học ngành: trong ngành sáng tạo, cách bạn đặt tên và mô tả Portfolio chính là phễu tìm kiếm khách hàng tốt nhất.'
+      }
+    },
+    {
+      id: 'cs-local-travel',
+      industryNumber: '08',
+      industryName: 'Du lịch trải nghiệm & Ẩm thực bản địa',
+      simulationLabel: 'Tình huống mẫu theo ngành (Mô phỏng kiểm chứng)',
+      title: 'Du lịch trải nghiệm, check-in bản địa & dịch vụ lưu trú / ẩm thực địa phương',
+      recommendedPlatform: 'TikTok',
+      platforms: ['TikTok', 'Google Search', 'Instagram'],
+      searchBehavior: {
+        summary:
+          'Giới trẻ lên kế hoạch đi chơi theo lịch trình ngắn và ngân sách rõ ràng ("lịch trình đi Đà Lạt 2N1Đ dưới 1 triệu", "quán ăn bản địa người dân hay ăn ở Huế", "workshop làm gốm cuối tuần").',
+        detail:
+          'Hành vi tìm kiếm du lịch trải nghiệm kết hợp chặt chẽ giữa cảm hứng thị giác (TikTok/Instagram Reels tìm góc check-in, không khí quán) và tra cứu chi tiết (Google tìm giờ mở cửa, đường đi, chi phí dự kiến, review không PR lố).'
+      },
+      industryBottleneck: {
+        summary:
+          'Nội dung check-in bị trùng lặp với hàng loạt kênh review đại trà, thiếu thông tin thực tế về chi phí, di chuyển và nét riêng bản địa nên khó giữ chân người tìm.',
+        detail:
+          'Nhiều dự án du lịch/ẩm thực địa phương của sinh viên chỉ dùng tiêu đề giật tít ("quán ngon nức tiếng", "góc sống ảo cực chill") mà bỏ quên tên địa danh, mức giá trung bình và bối cảnh đi cùng ai (nhóm bạn, cặp đôi, đi một mình).'
+      },
+      seoApproach: {
+        summary:
+          'Tổ chức nội dung theo cụm "Địa điểm + Ngân sách + Trải nghiệm bản địa" và đồng bộ bản đồ chỉ dẫn ngắn gọn giữa TikTok, Instagram và bài viết tổng hợp.',
+        detail:
+          'Xây bộ từ khóa ngách theo trải nghiệm thật ("food tour hẻm nhỏ sinh viên", "trải nghiệm làng nghề cuối tuần gần Sài Gòn") kèm thông tin minh bạch về giá và thời điểm đẹp nhất. Bài học ngành: du lịch trải nghiệm lên top tìm kiếm tự nhiên nhờ độ chi tiết chân thực và tính hữu ích cho chuyến đi.'
+      }
+    }
+  ];
+
   global.SEO_DATA = {
     brand: {
       name: 'SEO to be CEO',
@@ -873,6 +1092,7 @@
       { label: 'Giải pháp', href: '#giai-phap' },
       { label: 'Kiến thức SEO', href: '#kien-thuc' },
       { label: 'Mẫu chẩn đoán', href: '#mau-chan-doan' },
+      { label: 'Case Study', href: '#case-study' },
       { label: 'Bảng giá', href: '#bang-gia' },
       { label: 'Quy trình', href: '#quy-trinh' },
       { label: 'Đăng ký', href: '#dang-ky' }
@@ -881,6 +1101,7 @@
     platforms: PLATFORMS,
     needs: NEEDS,
     diagnosticSamples: DIAGNOSTIC_SAMPLES,
+    caseStudies: CASE_STUDIES,
     articles: ARTICLES,
     painPoints: PAIN_POINTS,
     processSteps: PROCESS_STEPS,
@@ -902,6 +1123,13 @@
         DIAGNOSTIC_SAMPLES.find(function (sample) {
           return sample.id === id;
         }) || DIAGNOSTIC_SAMPLES[0]
+      );
+    },
+    getCaseStudyById: function (id) {
+      return (
+        CASE_STUDIES.find(function (cs) {
+          return cs.id === id;
+        }) || CASE_STUDIES[0]
       );
     }
   };
