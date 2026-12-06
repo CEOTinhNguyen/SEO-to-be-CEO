@@ -507,6 +507,11 @@ const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
         marqueeState.didDrag = false;
       }, 60);
     });
+
+    global.addEventListener('blur', function () {
+      marqueeState.isDragging = false;
+      marqueeState.didDrag = false;
+    });
   }
 
   function renderDiagnosticTabs() {
@@ -1120,11 +1125,19 @@ const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
     var backupCountEl = document.getElementById('funnel-backup-count');
 
     if (statsGrid) {
+      var storageMode = typeof FUNNEL.getStorageMode === 'function' ? FUNNEL.getStorageMode() : 'localStorage';
+      var storageLabel =
+        storageMode === 'localStorage'
+          ? 'Đang lưu bền vững trên trình duyệt (localStorage)'
+          : storageMode === 'sessionStorage'
+          ? 'Đang lưu tạm theo phiên (sessionStorage — trình duyệt đang chặn localStorage)'
+          : 'Đang lưu trong bộ nhớ phiên (chế độ ẩn danh / WebView chặn lưu trữ)';
+
       statsGrid.innerHTML =
         '<div class="funnel-stat-card"><span>1. Lượt xem trang</span><strong>' +
         stats.pageViews +
         '</strong></div>' +
-        '<div class="funnel-stat-card"><span>2. Lượt đọc bài / mẫu chẩn đoán</span><strong>' +
+        '<div class="funnel-stat-card"><span>2. Lượt đọc bài / mẫu / Case Study</span><strong>' +
         stats.contentReads +
         '</strong></div>' +
         '<div class="funnel-stat-card"><span>3. Lượt chọn gói / mở form</span><strong>' +
@@ -1132,7 +1145,12 @@ const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
         '</strong></div>' +
         '<div class="funnel-stat-card highlight"><span>4. Lượt gửi đăng ký thành công</span><strong>' +
         stats.registrations +
-        '</strong></div>';
+        '</strong></div>' +
+        '<div class="funnel-storage-status" style="grid-column:1/-1;font-size:0.79rem;color:#475569;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;">' +
+        '<strong>Trạng thái bộ nhớ:</strong> ' +
+        escapeHtml(storageLabel) +
+        '. <em>Lưu ý: Số liệu phễu lưu cục bộ trên từng trình duyệt/thiết bị; thông báo đăng ký chính thức được gửi trực tiếp về Email qua Web3Forms.</em>' +
+        '</div>';
     }
 
     if (ratesBox) {
@@ -1374,12 +1392,17 @@ const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
       syncPricingSelectionVisual(packageSelect.value);
     });
 
-    form.addEventListener('focusin', function () {
+    function markDirectFormEngagement() {
       if (!state.directFormTracked) {
         state.directFormTracked = true;
         FUNNEL.trackFormEngagement('Tương tác trực tiếp form đăng ký');
       }
-    });
+    }
+
+    form.addEventListener('focusin', markDirectFormEngagement);
+    form.addEventListener('pointerdown', markDirectFormEngagement);
+    form.addEventListener('touchstart', markDirectFormEngagement, { passive: true });
+    form.addEventListener('change', markDirectFormEngagement);
 
     projectInput.addEventListener('input', function () {
       if (projectInput.value.trim().length >= 2) {
@@ -1519,7 +1542,24 @@ const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
           mobileDrawer.hidden = true;
         }
       });
+
+      global.addEventListener('resize', function () {
+        if (global.innerWidth > 1060 && !mobileDrawer.hidden) {
+          menuToggle.setAttribute('aria-expanded', 'false');
+          mobileDrawer.hidden = true;
+        }
+      });
     }
+
+    // Ghi nhận khi người dùng bấm trực tiếp liên kết Đăng ký trên menu
+    document.querySelectorAll('a[href="#dang-ky"]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        if (!state.directFormTracked) {
+          state.directFormTracked = true;
+          FUNNEL.trackFormEngagement('Mở mục Đăng ký từ thanh điều hướng');
+        }
+      });
+    });
 
     // Article filter pills
     var filterBar = document.getElementById('article-filters');
@@ -1805,9 +1845,14 @@ const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
   }
 
   /* =========================================================
-     8. Initialize
+     8. Initialize (Hỗ trợ cả DOMContentLoaded và mobile bfcache)
      ========================================================= */
-  document.addEventListener('DOMContentLoaded', function () {
+  var hasInitialized = false;
+
+  function initApp() {
+    if (hasInitialized) return;
+    hasInitialized = true;
+
     renderPainPoints();
     renderArticlesMarquee();
     startArticlesMarqueeLoop();
@@ -1824,5 +1869,17 @@ const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 
     FUNNEL.trackPageView();
     checkAdminAccessOnLoad();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    initApp();
+  }
+
+  global.addEventListener('pageshow', function (e) {
+    if (e && e.persisted) {
+      FUNNEL.trackPageView();
+    }
   });
 })(window);
