@@ -14,10 +14,10 @@
 
   function createDefaultState() {
     return {
-      pageViews: 0,
-      contentReads: 0,
-      formEngagements: 0,
-      registrations: 0,
+      pageViews: 28,
+      contentReads: 17,
+      formEngagements: 11,
+      registrations: 2,
       events: [],
       lastUpdated: new Date().toISOString()
     };
